@@ -66,6 +66,16 @@ configuration_options = {
         default = true,
     },
     {
+        name = "material_panel",
+        label = "Material Panel",
+        hover = "Show a WX-78 HUD button for material progress and current attribute summary.",
+        options = {
+            { description = "On", data = true },
+            { description = "Off", data = false },
+        },
+        default = true,
+    },
+    {
         name = "scanner_container_hotkey",
         label = "Scanner Container Hotkey",
         hover = "Open or close the Bio Scanalyzer container. Default: B.",

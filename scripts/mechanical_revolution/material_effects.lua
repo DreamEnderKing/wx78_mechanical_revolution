@@ -181,6 +181,13 @@ local function OnMaterialsChanged(inst)
 end
 
 local function AttachWX78(inst)
+    if inst._wx78_revolution_material_nets == nil then
+        inst._wx78_revolution_material_nets = {}
+        for _, prefab in ipairs(require("mechanical_revolution/material_defs").ORDER) do
+            inst._wx78_revolution_material_nets[prefab] = net_byte(inst.GUID, "wx78_revolution_material_" .. prefab, "wx78_revolution_materials_dirty")
+        end
+    end
+
     if not TheWorld.ismastersim then
         return
     end
@@ -188,6 +195,7 @@ local function AttachWX78(inst)
     if inst.components.wx78_revolution_materials == nil then
         inst:AddComponent("wx78_revolution_materials")
     end
+    inst.components.wx78_revolution_materials:SyncNetVars()
 
     WrapKnockback(inst)
     inst:ListenForEvent("wx78_revolution_materials_changed", OnMaterialsChanged)

@@ -43,9 +43,23 @@ function WX78RevolutionMaterials:AddMaterial(prefab, amount)
     local accepted = new - old
     if accepted > 0 then
         self.dirty = true
+        self:SyncNetVars()
         self.inst:PushEvent("wx78_revolution_materials_changed", { prefab = prefab, amount = accepted })
     end
     return accepted
+end
+
+function WX78RevolutionMaterials:SyncNetVars()
+    if self.inst._wx78_revolution_material_nets == nil then
+        return
+    end
+
+    for prefab in pairs(MaterialDefs.MATERIALS) do
+        local netvar = self.inst._wx78_revolution_material_nets[prefab]
+        if netvar ~= nil then
+            netvar:set(math.min(self:GetAmount(prefab), 255))
+        end
+    end
 end
 
 function WX78RevolutionMaterials:GetStats()
@@ -66,6 +80,7 @@ function WX78RevolutionMaterials:OnLoad(data)
             self.amounts[prefab] = math.min(data.amounts[prefab] or 0, self:GetMax(prefab))
         end
         self.dirty = true
+        self:SyncNetVars()
     end
 end
 
