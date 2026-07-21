@@ -10,10 +10,36 @@ local GOLD_RECIPES =
     { amount = 20, recipes = { "transmute_orangegem", "transmute_yellowgem", "transmute_greengem", "transmute_opalpreciousgem", "transmute_horrorfuel", "transmute_dreadstone", "transmute_nightmarefuel", "transmute_purebrilliance", "transmute_moonglass_charged" } },
 }
 
+local CELESTIAL_STATION_RECIPES =
+{
+    "moonrockidol",
+    "multiplayer_portal_moonrock_constr_plans",
+    "moon_mushroomhat",
+    "bathbomb",
+    "moonglassaxe",
+    "glasscutter",
+    "carpentry_blade_moonglass",
+    "turf_meteor",
+    "turf_fungus_moon",
+    "chesspiece_butterfly_sketch",
+    "chesspiece_moon_sketch",
+}
+
+local function CombineRecipes(first, second)
+    local recipes = {}
+    for _, recname in ipairs(first or {}) do
+        table.insert(recipes, recname)
+    end
+    for _, recname in ipairs(second or {}) do
+        table.insert(recipes, recname)
+    end
+    return recipes
+end
+
 local LIVINGLOG_RECIPES =
 {
     { amount = 5, recipes = { "researchlab4" } },
-    { amount = 10, recipes = { "researchlab3" } },
+    { amount = 10, recipes = CombineRecipes({ "researchlab3" }, CELESTIAL_STATION_RECIPES) },
     { amount = 15, recipes = { "thulecite", "wall_ruins_item", "nightmare_timepiece", "orangeamulet", "yellowamulet", "greenamulet", "orangestaff", "yellowstaff", "greenstaff", "multitool_axe_pickaxe", "ruinshat", "armorruins", "ruins_bat", "eyeturret_item" } },
     { amount = 20, recipes = { "shadow_forge_kit", "lunar_forge_kit" }, requires_alignment = true },
 }
