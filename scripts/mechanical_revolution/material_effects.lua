@@ -7,6 +7,9 @@ local SANITY_AURA_SOURCE = "wx78_mechanical_revolution_moonrock"
 local WATERPROOF_SOURCE = "wx78_mechanical_revolution_waterproof"
 local PLANAR_DAMAGE_SOURCE = "wx78_mechanical_revolution_planar_damage"
 local NONSLIP_SOURCE = "wx78_mechanical_revolution_twigs"
+local ORANGE_SPEED_SOURCE = "wx78_mechanical_revolution_orangegem"
+local NIGHTVISION_SOURCE = "wx78_mechanical_revolution_orangegem"
+local GEAR_DAMAGE_SOURCE = "wx78_mechanical_revolution_gears"
 
 local function GetMaterials(inst)
     return inst.components ~= nil and inst.components.wx78_revolution_materials or nil
@@ -91,9 +94,60 @@ local function UpdateNonSlipModifier(inst)
     end
 
     if enabled then
-        inst.components.nonslipgrituser:AddSource(NONSLIP_SOURCE)
+        inst.components.nonslipgrituser:AddSource(inst, NONSLIP_SOURCE)
     else
-        inst.components.nonslipgrituser:RemoveSource(NONSLIP_SOURCE)
+        inst.components.nonslipgrituser:RemoveSource(inst, NONSLIP_SOURCE)
+    end
+end
+
+local function UpdateOrangeGemModifier(inst)
+    local materials = GetMaterials(inst)
+    local enabled = ENABLE_PASSIVES and materials ~= nil and materials:IsFull("orangegem")
+
+    if inst.components.locomotor ~= nil then
+        if enabled then
+            inst.components.locomotor:SetExternalSpeedMultiplier(inst, ORANGE_SPEED_SOURCE, 1.3)
+        else
+            inst.components.locomotor:RemoveExternalSpeedMultiplier(inst, ORANGE_SPEED_SOURCE)
+        end
+    end
+
+    if inst.components.playervision ~= nil then
+        if enabled then
+            inst.components.playervision:PushForcedNightVision(NIGHTVISION_SOURCE, 1)
+        else
+            inst.components.playervision:PopForcedNightVision(NIGHTVISION_SOURCE)
+        end
+    end
+end
+
+local function UpdateGreenGemModifier(inst)
+    local materials = GetMaterials(inst)
+    if inst.components.builder == nil then
+        return
+    end
+
+    if ENABLE_PASSIVES and materials ~= nil and materials:IsFull("greengem") then
+        inst.components.builder.ingredientmod = math.min(inst.components.builder.ingredientmod or 1, TUNING.GREENAMULET_INGREDIENTMOD)
+    elseif inst.components.inventory == nil
+        or inst.components.inventory:GetEquippedItem(EQUIPSLOTS.BODY) == nil
+        or inst.components.inventory:GetEquippedItem(EQUIPSLOTS.BODY).prefab ~= "greenamulet"
+    then
+        inst.components.builder.ingredientmod = 1
+    end
+end
+
+local function UpdateGearDamageModifier(inst)
+    local stats = GetStats(inst)
+    if inst.components.combat == nil then
+        return
+    end
+
+    local mult = ENABLE_PASSIVES and stats ~= nil and (1 + (stats.gear_damage_mult_bonus or 0)) or 1
+    if mult > 1 then
+        inst.components.combat.externaldamagemultipliers:SetModifier(GEAR_DAMAGE_SOURCE, mult)
+    else
+        inst.components.combat.externaldamagemultipliers:RemoveModifier(GEAR_DAMAGE_SOURCE)
     end
 end
 
@@ -121,6 +175,9 @@ local function OnMaterialsChanged(inst)
     UpdateWaterproofModifier(inst)
     UpdatePlanarDamageModifier(inst)
     UpdateNonSlipModifier(inst)
+    UpdateOrangeGemModifier(inst)
+    UpdateGreenGemModifier(inst)
+    UpdateGearDamageModifier(inst)
 end
 
 local function AttachWX78(inst)
@@ -134,11 +191,16 @@ local function AttachWX78(inst)
 
     WrapKnockback(inst)
     inst:ListenForEvent("wx78_revolution_materials_changed", OnMaterialsChanged)
+    inst:ListenForEvent("equip", UpdateGreenGemModifier)
+    inst:ListenForEvent("unequip", UpdateGreenGemModifier)
     inst:DoTaskInTime(0, function()
         UpdateSanityAuraModifier(inst)
         UpdateWaterproofModifier(inst)
         UpdatePlanarDamageModifier(inst)
         UpdateNonSlipModifier(inst)
+        UpdateOrangeGemModifier(inst)
+        UpdateGreenGemModifier(inst)
+        UpdateGearDamageModifier(inst)
         if ENABLE_EQUIPMENT_REPAIR then
             EquipmentRepair.Start(inst)
         end
@@ -156,5 +218,17 @@ AddComponentPostInit("combat", function(self)
             damage = damage * (1 - math.clamp(stats.physical_absorb or 0, 0, 0.95))
         end
         return old_get_attacked(self, attacker, damage, weapon, stimuli, spdamage, ...)
+    end
+end)
+
+AddComponentPostInit("upgrademoduleowner", function(self)
+    local old_get_module_type_count = self.GetModuleTypeCount
+    function self:GetModuleTypeCount(moduletype, ...)
+        local count = old_get_module_type_count(self, moduletype, ...)
+        local stats = ENABLE_PASSIVES and GetStats(self.inst) or nil
+        if stats ~= nil and (stats.circuit_count_mult_bonus or 0) > 0 then
+            count = count * (1 + stats.circuit_count_mult_bonus)
+        end
+        return count
     end
 end)

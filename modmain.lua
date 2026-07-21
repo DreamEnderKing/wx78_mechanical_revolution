@@ -16,4 +16,7 @@ if GetModConfigData("material_enhancement") then
         modimport("scripts/mechanical_revolution/material_items.lua")
     end
     modimport("scripts/mechanical_revolution/material_effects.lua")
+    modimport("scripts/mechanical_revolution/material_combat.lua")
+    modimport("scripts/mechanical_revolution/material_tech.lua")
+    modimport("scripts/mechanical_revolution/material_cooking.lua")
 end
