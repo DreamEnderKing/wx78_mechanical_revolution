@@ -25,6 +25,41 @@ local CELESTIAL_STATION_RECIPES =
     "chesspiece_moon_sketch",
 }
 
+local SHADOW_FORGE_RECIPES =
+{
+    "slingshotammo_gelblob",
+    "slingshotammo_horrorfuel",
+    "slingshot_handle_voidcloth",
+    "armor_voidcloth",
+    "voidclothhat",
+    "voidcloth_umbrella",
+    "voidcloth_scythe",
+    "voidcloth_boomerang",
+    "voidcloth_kit",
+    "beeswax_spray",
+    "shadow_beef_bell",
+    "saddle_shadow",
+    "shadow_battleaxe",
+    "gelblob_storage_kit",
+}
+
+local LUNAR_FORGE_RECIPES =
+{
+    "slingshotammo_lunarplanthusk",
+    "slingshotammo_purebrilliance",
+    "armor_lunarplant",
+    "lunarplanthat",
+    "bomb_lunarplant",
+    "staff_lunarplant",
+    "sword_lunarplant",
+    "pickaxe_lunarplant",
+    "shovel_lunarplant",
+    "lunarplant_kit",
+    "beargerfur_sack",
+    "deerclopseyeball_sentryward_kit",
+    "houndstooth_blowpipe",
+}
+
 local function CombineRecipes(first, second)
     local recipes = {}
     for _, recname in ipairs(first or {}) do
@@ -40,8 +75,9 @@ local LIVINGLOG_RECIPES =
 {
     { amount = 5, recipes = { "researchlab4" } },
     { amount = 10, recipes = CombineRecipes({ "researchlab3" }, CELESTIAL_STATION_RECIPES) },
-    { amount = 15, recipes = { "thulecite", "wall_ruins_item", "nightmare_timepiece", "orangeamulet", "yellowamulet", "greenamulet", "orangestaff", "yellowstaff", "greenstaff", "multitool_axe_pickaxe", "ruinshat", "armorruins", "ruins_bat", "eyeturret_item" } },
-    { amount = 20, recipes = { "shadow_forge_kit", "lunar_forge_kit" }, requires_alignment = true },
+    { amount = 15, recipes = { "thulecite", "wall_ruins_item", "nightmare_timepiece", "orangeamulet", "yellowamulet", "greenamulet", "orangestaff", "yellowstaff", "greenstaff", "multitool_axe_pickaxe", "ruinshat", "armorruins", "ruins_bat", "eyeturret_item", "shadow_forge_kit", "lunar_forge_kit" } },
+    { amount = 20, recipes = SHADOW_FORGE_RECIPES, requires_shadow = 5 },
+    { amount = 20, recipes = LUNAR_FORGE_RECIPES, requires_lunar = 5 },
 }
 
 local MATERIAL_RECIPE_SET = {}
@@ -61,6 +97,12 @@ local function GetRecipeName(recipe)
     return type(recipe) == "string" and recipe or recipe ~= nil and recipe.name or nil
 end
 
+local function RowRequirementsMet(row, stats)
+    return (not row.requires_alignment or math.max(stats.shadow_level or 0, stats.lunar_level or 0) >= row.requires_alignment)
+        and (not row.requires_shadow or (stats.shadow_level or 0) >= row.requires_shadow)
+        and (not row.requires_lunar or (stats.lunar_level or 0) >= row.requires_lunar)
+end
+
 local function IsUnlockedByRows(inst, rows, material_prefab, recname)
     local materials = GetMaterials(inst)
     if materials == nil then
@@ -70,9 +112,7 @@ local function IsUnlockedByRows(inst, rows, material_prefab, recname)
     local amount = materials:GetAmount(material_prefab)
     local stats = materials:GetStats()
     for _, row in ipairs(rows) do
-        if amount >= row.amount
-            and (not row.requires_alignment or math.max(stats.shadow_level or 0, stats.lunar_level or 0) >= 5)
-        then
+        if amount >= row.amount and RowRequirementsMet(row, stats) then
             for _, recipe in ipairs(row.recipes or {}) do
                 if recipe == recname then
                     return true
@@ -121,9 +161,7 @@ local function UnlockRows(inst, rows, material_prefab)
     local amount = materials:GetAmount(material_prefab)
     local stats = materials:GetStats()
     for _, row in ipairs(rows) do
-        if amount >= row.amount
-            and (not row.requires_alignment or math.max(stats.shadow_level or 0, stats.lunar_level or 0) >= 5)
-        then
+        if amount >= row.amount and RowRequirementsMet(row, stats) then
             for _, recname in ipairs(row.recipes or {}) do
                 if AllRecipes[recname] ~= nil then
                     inst.components.builder:AddRecipe(recname)
