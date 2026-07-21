@@ -1,0 +1,19 @@
+GLOBAL.setmetatable(env, { __index = function(_, k) return GLOBAL.rawget(GLOBAL, k) end })
+
+Assets = {
+    Asset("ANIM", "anim/ui_wx78_backupbody_5x3.zip"),
+}
+
+PrefabFiles = PrefabFiles or {}
+
+if GetModConfigData("scanner_enhancement") then
+    modimport("scripts/prefabs/scanner_container.lua")
+    modimport("scripts/prefabs/wx78_scannermodification.lua")
+end
+
+if GetModConfigData("material_enhancement") then
+    if GetModConfigData("material_embedding") then
+        modimport("scripts/mechanical_revolution/material_items.lua")
+    end
+    modimport("scripts/mechanical_revolution/material_effects.lua")
+end

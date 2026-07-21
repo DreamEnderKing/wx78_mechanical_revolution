@@ -1,0 +1,30 @@
+# WX78: Mechanical Revolution
+
+## Direction
+
+- This mod combines selected ideas from:
+  - Mod A: `3049588674`, WX-78: Mechanical Ascent, material-based self enhancement.
+  - Mod B: `3389064183`, WX78 Mechanical Ascent, broad circuit-function changes.
+- Add features incrementally and keep each feature behind a config switch.
+
+## Hard Constraints
+
+- Do not modify WX-78 circuit slot count.
+- Do not patch `SetMaxCharge`, `WX78_INITIAL_MAXCHARGELEVEL`, `WX78_MAXCHARGELEVEL_SKILL`, or `wx78_circuitry_slot_1` unless explicitly requested.
+- Let vanilla skill-tree logic handle the 6/7 circuit-slot behavior.
+- Prefer changing circuit/module effects over changing loading, migration, or skill-tree timing.
+
+## Current Feature
+
+- `scanner_enhancement`: imports Mod A's scanner container and scanalyzer behavior.
+- `material_enhancement`: adds the new material enhancement component and equipment-slot repair foundation.
+- `material_embedding`: controls the Apply Module material embedding action.
+- `material_passives`: controls passive stat effects from embedded materials.
+- `equipment_repair`: controls equipped item repair ticks.
+
+## Material System Notes
+
+- Keep equipment repair in `scripts/mechanical_revolution/equipment_repair.lua`.
+- Keep editable repair prefab lists in `scripts/mechanical_revolution/prefab/equipment_repair_lists.lua`.
+- Prefer explicit prefab allowlists for shadow/lunar/electric/ancient repair categories; tags may be used only as a secondary convenience after manual lists are stable.
+- Saltrock and butter are intentionally excluded from the first material system; do not re-add without a new explicit design.
