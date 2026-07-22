@@ -1,0 +1,336 @@
+local wx78_moduledefs = require("wx78_moduledefs")
+local AddCreatureScanDataDefinition = wx78_moduledefs.AddCreatureScanDataDefinition
+
+local SPEED_SOURCE = "wx_movespeed_chip"
+local HEAVY_SOURCE = "wx78_mechanical_revolution_heavy_lift"
+
+local CHESS_PREFABS =
+{
+    knight = true,
+    knight_nightmare = true,
+    knight_yoth = true,
+    bishop = true,
+    bishop_nightmare = true,
+    rook = true,
+    rook_nightmare = true,
+}
+
+local SHADOW_TARGET_TAGS =
+{
+    shadowcreature = true,
+    shadow = true,
+    shadowchesspiece = true,
+    shadowthrall = true,
+    shadowminion = true,
+}
+
+local function IsWX78(inst)
+    return inst ~= nil and inst.prefab == "wx78"
+end
+
+local function GetModuleCount(inst, name)
+    return inst.components ~= nil
+        and inst.components.upgrademoduleowner ~= nil
+        and inst.components.upgrademoduleowner:GetModuleTypeCount(name) or 0
+end
+
+local function HasModule(inst, name)
+    return GetModuleCount(inst, name) > 0
+end
+
+local function HasAnyTag(inst, tags)
+    if inst == nil then
+        return false
+    end
+
+    for tag in pairs(tags) do
+        if inst:HasTag(tag) then
+            return true
+        end
+    end
+    return false
+end
+
+local function UpdateMoveSpeed(inst)
+    if inst.components == nil or inst.components.playerspeedmult == nil then
+        return
+    end
+
+    local count = math.floor(GetModuleCount(inst, "movespeed") + GetModuleCount(inst, "movespeed2"))
+    local speed_bonus = count >= 2 and 0.50 or count == 1 and 0.25 or 0
+    if speed_bonus > 0 then
+        inst.components.playerspeedmult:SetSpeedMult(SPEED_SOURCE, 1 + speed_bonus)
+    else
+        inst.components.playerspeedmult:RemoveSpeedMult(SPEED_SOURCE)
+    end
+
+    if inst.components.inventory ~= nil and inst.components.inventory:IsHeavyLifting() and count > 0 then
+        local wanted = count >= 2 and 1 or 0.575
+        inst.components.playerspeedmult:SetSpeedMult(HEAVY_SOURCE, wanted / TUNING.HEAVY_SPEED_MULT)
+    else
+        inst.components.playerspeedmult:RemoveSpeedMult(HEAVY_SOURCE)
+    end
+end
+
+local function UpdateDigestionFoodMod(inst)
+    if inst.components == nil or inst.components.eater == nil or not HasModule(inst, "digestion") then
+        if inst.components ~= nil and inst.components.eater ~= nil and inst._wx78_revolution_food_mod_active then
+            inst.components.eater.custom_stats_mod_fn = inst._wx78_revolution_old_food_mod_fn
+            inst._wx78_revolution_food_mod_active = nil
+        end
+        return
+    end
+
+    if inst._wx78_revolution_food_mod_active then
+        return
+    end
+
+    if inst._wx78_revolution_old_food_mod_fn == nil then
+        inst._wx78_revolution_old_food_mod_fn = inst.components.eater.custom_stats_mod_fn
+    end
+
+    inst.components.eater.custom_stats_mod_fn = function(eater, health, hunger, sanity, food, feeder)
+        if inst._wx78_revolution_old_food_mod_fn ~= nil then
+            health, hunger, sanity = inst._wx78_revolution_old_food_mod_fn(eater, health, hunger, sanity, food, feeder)
+        end
+
+        health = health < 0 and 0 or health * 2
+        hunger = hunger < 0 and 0 or hunger * 2
+        sanity = sanity < 0 and 0 or sanity * 2
+        return health, hunger, sanity
+    end
+    inst._wx78_revolution_food_mod_active = true
+end
+
+local function IsScreechTarget(wx, target)
+    return target ~= wx
+        and target:IsValid()
+        and target.components ~= nil
+        and target.components.health ~= nil
+        and not target.components.health:IsDead()
+        and target.components.combat ~= nil
+        and wx.components ~= nil
+        and wx.components.combat ~= nil
+        and wx.components.combat:CanTarget(target)
+        and not wx.components.combat:IsAlly(target)
+        and not target:HasTag("INLIMBO")
+        and not target:HasTag("epic")
+end
+
+local function GetPlanarDamage(inst)
+    if inst.components ~= nil and inst.components.planardamage ~= nil then
+        return inst.components.planardamage:GetDamage()
+    end
+    return 0
+end
+
+local function GetGearDamageMultBonus(inst)
+    local materials = inst.components ~= nil and inst.components.wx78_revolution_materials or nil
+    local stats = materials ~= nil and materials:GetStats() or nil
+    return stats ~= nil and (stats.gear_damage_mult_bonus or 0) or 0
+end
+
+local function DoScreechDamage(inst)
+    local count = math.max(1, GetModuleCount(inst, "screech"))
+    local range = count * TUNING.WX78_SCREECH_RANGE
+    local x, y, z = inst.Transform:GetWorldPosition()
+    local damage = (10 + GetPlanarDamage(inst) * 0.5) * (1 + GetGearDamageMultBonus(inst))
+
+    for _, target in ipairs(TheSim:FindEntities(x, y, z, range, { "_combat", "_health" }, { "INLIMBO", "epic" })) do
+        if IsScreechTarget(inst, target) then
+            target.components.combat:GetAttacked(inst, damage)
+        end
+    end
+end
+
+local function PatchScreechState(sg)
+    local state = sg.states.wx_screech_loop
+    if state == nil then
+        return
+    end
+
+    state.tags = { "overridelocomote", "canrotate", "noattack" }
+
+    local old_onupdate = state.onupdate
+    state.onupdate = function(inst, dt)
+        local old_cd = inst.sg.statemem.scarecd or 0
+        if old_onupdate ~= nil then
+            old_onupdate(inst, dt)
+        end
+        if inst.components.locomotor:WantsToMoveForward() then
+            inst.components.locomotor:RunForward()
+        else
+            inst.components.locomotor:Stop()
+        end
+        if old_cd <= 0 and HasModule(inst, "screech") then
+            DoScreechDamage(inst)
+        end
+    end
+
+    state.events = state.events or {}
+    table.insert(state.events, EventHandler("locomote", function(inst, data)
+        if data ~= nil and data.dir ~= nil then
+            inst.components.locomotor:SetMoveDir(data.dir)
+        end
+    end))
+end
+
+local function IsWXChessClockwork(inst)
+    if inst == nil or not CHESS_PREFABS[inst.prefab] then
+        return false
+    end
+
+    local leader = inst.components ~= nil
+        and inst.components.follower ~= nil
+        and inst.components.follower:GetLeader() or nil
+
+    return IsWX78(leader) and HasModule(leader, "chess")
+end
+
+local function AlertClockworks(wx, attacker)
+    if attacker == nil or not attacker:IsValid() or not HasModule(wx, "chess") then
+        return
+    end
+
+    local x, y, z = wx.Transform:GetWorldPosition()
+    for _, clockwork in ipairs(TheSim:FindEntities(x, y, z, 18, { "chess", "_combat" }, { "INLIMBO", "FX" })) do
+        if clockwork.components.combat ~= nil
+            and (clockwork.components.follower == nil or clockwork.components.follower:GetLeader() == wx)
+        then
+            clockwork.components.combat:SetTarget(attacker)
+        end
+    end
+end
+
+local function SpawnSleepingMossling(pt)
+    local mossling = SpawnPrefab("mossling")
+    if mossling == nil then
+        return
+    end
+
+    mossling.Transform:SetPosition(pt:Get())
+    if mossling.components.sleeper ~= nil then
+        mossling.components.sleeper:GoToSleep(60)
+    elseif mossling.sg ~= nil then
+        mossling.sg:GoToState("sleep")
+    end
+end
+
+local function TryMosslingFlare(_, data)
+    local igniter = data ~= nil and data.igniter or nil
+    local pt = data ~= nil and data.pt or nil
+    if not IsWX78(igniter) or pt == nil or not HasModule(igniter, "spin") then
+        return
+    end
+
+    local crows = TheSim:FindEntities(pt.x, pt.y, pt.z, 18, { "bird" }, { "INLIMBO" })
+    local crow
+    for _, bird in ipairs(crows) do
+        if bird.prefab == "crow" then
+            crow = bird
+            break
+        end
+    end
+
+    if crow == nil then
+        return
+    end
+
+    if crow.components.health ~= nil then
+        crow.components.health:Kill()
+    else
+        crow:Remove()
+    end
+    SpawnSleepingMossling(pt)
+end
+
+local function PatchRecipe(name, ingredients)
+    AddRecipePostInit(name, function(recipe)
+        recipe.ingredients = ingredients
+    end)
+end
+
+TUNING.WX78_MOVESPEED_CHIPBOOSTS = { 0.00, 0.25, 0.50, 0.50 }
+
+PatchRecipe("wx78module_music", {
+    Ingredient("scandata", 4),
+    Ingredient("singingshell_octave3", 1, nil, nil, "singingshell_octave3_3.tex"),
+    Ingredient("wx78module_cold", 1),
+    Ingredient("wx78module_heat", 1),
+})
+
+AddCreatureScanDataDefinition("pigman", "light2", 3)
+
+AddPrefabPostInit("wx78", function(inst)
+    if not TheWorld.ismastersim then
+        return
+    end
+
+    inst:ListenForEvent("equip", UpdateMoveSpeed)
+    inst:ListenForEvent("unequip", UpdateMoveSpeed)
+    inst:ListenForEvent("wx78_revolution_materials_changed", function(wx)
+        UpdateMoveSpeed(wx)
+    end)
+    inst:ListenForEvent("attacked", function(wx, data)
+        AlertClockworks(wx, data ~= nil and data.attacker or nil)
+    end)
+    inst:DoTaskInTime(0, function(wx)
+        UpdateMoveSpeed(wx)
+        UpdateDigestionFoodMod(wx)
+    end)
+end)
+
+AddPrefabPostInit("world", function(inst)
+    if TheWorld.ismastersim then
+        inst:ListenForEvent("megaflare_detonated", TryMosslingFlare)
+    end
+end)
+
+AddStategraphPostInit("wilson", PatchScreechState)
+AddStategraphPostInit("wx78_possessedbody", PatchScreechState)
+
+AddComponentPostInit("upgrademoduleowner", function(self)
+    local old_update = self.UpdateActivatedModules
+    function self:UpdateActivatedModules(...)
+        local result = old_update(self, ...)
+        if IsWX78(self.inst) then
+            UpdateMoveSpeed(self.inst)
+            UpdateDigestionFoodMod(self.inst)
+        end
+        return result
+    end
+end)
+
+AddComponentPostInit("combat", function(self)
+    local old_can_target = self.CanTarget
+    function self:CanTarget(target, ...)
+        if old_can_target(self, target, ...) then
+            return true
+        end
+
+        if IsWXChessClockwork(self.inst)
+            and target ~= nil
+            and HasAnyTag(target, SHADOW_TARGET_TAGS)
+            and target.components ~= nil
+            and target.components.health ~= nil
+            and not target.components.health:IsDead()
+        then
+            return true
+        end
+
+        return false
+    end
+
+    local old_get_attacked = self.GetAttacked
+    function self:GetAttacked(attacker, damage, weapon, stimuli, spdamage, ...)
+        if IsWX78(self.inst)
+            and damage ~= nil
+            and HasModule(self.inst, "shielding")
+            and self.inst.sg ~= nil
+            and self.inst.sg:HasStateTag("wxshielding")
+        then
+            damage = damage * 0.2
+        end
+        return old_get_attacked(self, attacker, damage, weapon, stimuli, spdamage, ...)
+    end
+end)
