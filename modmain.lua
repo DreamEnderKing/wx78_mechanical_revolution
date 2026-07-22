@@ -26,3 +26,9 @@ if GetModConfigData("material_enhancement") then
         modimport("scripts/mechanical_revolution/material_panel_ui.lua")
     end
 end
+
+if GetModConfigData("circuit_enhancement") then
+    if GetModConfigData("bee_trinity_circuit") then
+        modimport("scripts/mechanical_revolution/circuits/bee_trinity.lua")
+    end
+end

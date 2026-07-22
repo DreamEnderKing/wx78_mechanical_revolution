@@ -96,6 +96,26 @@ configuration_options = {
         default = true,
     },
     {
+        name = "circuit_enhancement",
+        label = "Circuit Enhancement",
+        hover = "Master switch for WX-78 Mechanical Revolution circuit changes.",
+        options = {
+            { description = "On", data = true },
+            { description = "Off", data = false },
+        },
+        default = true,
+    },
+    {
+        name = "bee_trinity_circuit",
+        label = "Beanbooster Trinity",
+        hover = "Make the Beanbooster Circuit combine super Health, Sanity, and Hunger circuit stats while keeping its vanilla healing and shield effects.",
+        options = {
+            { description = "On", data = true },
+            { description = "Off", data = false },
+        },
+        default = true,
+    },
+    {
         name = "stacksize_copy_material_config",
         label = "Spatializer Copy List",
         hover = "Prefab:days entries for the future Spatializer material-copy system. Advanced users can edit the matching Lua table file for a wider list.",

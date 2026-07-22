@@ -23,6 +23,8 @@
 - `material_passives`: controls passive stat effects from embedded materials.
 - `equipment_repair`: controls equipped item repair ticks.
 - `convenience_recipes`: controls WX-78-only Bio Data/Papyrus exchange and Transistor to Scrap conversion recipes.
+- `circuit_enhancement`: master switch for circuit changes.
+- `bee_trinity_circuit`: makes Beanbooster combine the three super alpha dimension circuits while keeping vanilla Beanbooster healing/shield behavior.
 - `stacksize_copy_material_config`: controls future Spatializer material copy entries as `prefab:days`.
 
 ## Material System Notes
