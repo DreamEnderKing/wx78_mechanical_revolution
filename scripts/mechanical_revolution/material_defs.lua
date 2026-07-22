@@ -110,6 +110,10 @@ local function GetStats(component)
         circuit_count_mult_bonus = 0,
         shadow_level = GetShadowLevel(component),
         lunar_level = GetLunarLevel(component),
+        alignment_bonus_tag = nil,
+        alignment_resist_tag = nil,
+        alignment_damage_mult = 1,
+        alignment_resist_mult = 1,
         ancient_repair_ratio = Ratio(component:GetAmount("thulecite"), "thulecite"),
         electric_repair_ratio = Ratio(component:GetAmount("transistor"), "transistor"),
         shadow_lunar_repair_unlocked = component:GetAmount("opalpreciousgem") >= MATERIALS.opalpreciousgem.max,
@@ -143,6 +147,20 @@ local function GetStats(component)
         20 * Ratio(component:GetAmount("purebrilliance"), "purebrilliance")
     stats.gear_damage_mult_bonus = 2.0 * Ratio(component:GetAmount("gears"), "gears")
     stats.circuit_count_mult_bonus = Ratio(component:GetAmount("trinket_6"), "trinket_6")
+
+    local alignment_delta = stats.shadow_level - stats.lunar_level
+    if alignment_delta ~= 0 then
+        local alignment_ratio = math.min(math.abs(alignment_delta), 5) / 5
+        stats.alignment_damage_mult = 1 + 0.20 * alignment_ratio
+        stats.alignment_resist_mult = 1 - 0.20 * alignment_ratio
+        if alignment_delta > 0 then
+            stats.alignment_bonus_tag = "lunar_aligned"
+            stats.alignment_resist_tag = "shadow_aligned"
+        else
+            stats.alignment_bonus_tag = "shadow_aligned"
+            stats.alignment_resist_tag = "lunar_aligned"
+        end
+    end
 
     return stats
 end

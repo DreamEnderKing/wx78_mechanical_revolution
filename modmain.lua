@@ -33,4 +33,5 @@ if GetModConfigData("circuit_enhancement") then
         modimport("scripts/mechanical_revolution/circuits/bee_trinity.lua")
     end
     modimport("scripts/mechanical_revolution/circuits/stacksize_copy.lua")
+    modimport("scripts/mechanical_revolution/circuits/clockwork_crafting.lua")
 end

@@ -22,11 +22,12 @@
 - `material_embedding`: controls the Apply Module material embedding action.
 - `material_passives`: controls passive stat effects from embedded materials.
 - `equipment_repair`: controls equipped item repair ticks.
-- `convenience_recipes`: controls WX-78-only Bio Data/Papyrus exchange and Transistor to Scrap conversion recipes.
+- `convenience_recipes`: controls WX-78-only Bio Data/Papyrus exchange, Transistor to Scrap conversion, and stat-to-Gear synthesis recipes.
 - `circuit_enhancement`: master switch for circuit changes.
 - `bee_trinity_circuit`: makes Beanbooster combine the three super alpha dimension circuits while keeping vanilla Beanbooster healing/shield behavior.
 - `circuits/core.lua`: keeps low-risk circuit recipe, scan, combat, and passive changes.
 - `circuits/stacksize_copy.lua`: handles Spatializer material copying from configured `prefab:days` entries.
+- `circuits/clockwork_crafting.lua`: adds Chess Circuit gated clockwork recall recipes on ancient ground.
 - `stacksize_copy_material_config`: controls future Spatializer material copy entries as `prefab:days`.
 
 ## Material System Notes

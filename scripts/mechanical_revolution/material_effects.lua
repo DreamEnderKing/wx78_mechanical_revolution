@@ -10,6 +10,7 @@ local NONSLIP_SOURCE = "wx78_mechanical_revolution_twigs"
 local ORANGE_SPEED_SOURCE = "wx78_mechanical_revolution_orangegem"
 local NIGHTVISION_SOURCE = "wx78_mechanical_revolution_orangegem"
 local GEAR_DAMAGE_SOURCE = "wx78_mechanical_revolution_gears"
+local ALIGNMENT_SOURCE = "wx78_mechanical_revolution_alignment"
 
 local function GetMaterials(inst)
     return inst.components ~= nil and inst.components.wx78_revolution_materials or nil
@@ -151,6 +152,39 @@ local function UpdateGearDamageModifier(inst)
     end
 end
 
+local function UpdateAlignmentModifiers(inst)
+    if not ENABLE_PASSIVES then
+        return
+    end
+
+    local stats = GetStats(inst)
+    local bonus_tag = stats ~= nil and stats.alignment_bonus_tag or nil
+    local resist_tag = stats ~= nil and stats.alignment_resist_tag or nil
+
+    if bonus_tag ~= nil and inst.components.damagetypebonus == nil then
+        inst:AddComponent("damagetypebonus")
+    end
+    if resist_tag ~= nil and inst.components.damagetyperesist == nil then
+        inst:AddComponent("damagetyperesist")
+    end
+
+    if inst.components.damagetypebonus ~= nil then
+        inst.components.damagetypebonus:RemoveBonus("shadow_aligned", inst, ALIGNMENT_SOURCE)
+        inst.components.damagetypebonus:RemoveBonus("lunar_aligned", inst, ALIGNMENT_SOURCE)
+        if bonus_tag ~= nil then
+            inst.components.damagetypebonus:AddBonus(bonus_tag, inst, stats.alignment_damage_mult, ALIGNMENT_SOURCE)
+        end
+    end
+
+    if inst.components.damagetyperesist ~= nil then
+        inst.components.damagetyperesist:RemoveResist("shadow_aligned", inst, ALIGNMENT_SOURCE)
+        inst.components.damagetyperesist:RemoveResist("lunar_aligned", inst, ALIGNMENT_SOURCE)
+        if resist_tag ~= nil then
+            inst.components.damagetyperesist:AddResist(resist_tag, inst, stats.alignment_resist_mult, ALIGNMENT_SOURCE)
+        end
+    end
+end
+
 local function WrapKnockback(inst)
     if inst._wx78_revolution_knockback_wrapped then
         return
@@ -178,6 +212,7 @@ local function OnMaterialsChanged(inst)
     UpdateOrangeGemModifier(inst)
     UpdateGreenGemModifier(inst)
     UpdateGearDamageModifier(inst)
+    UpdateAlignmentModifiers(inst)
 end
 
 local function AttachWX78(inst)
@@ -209,6 +244,7 @@ local function AttachWX78(inst)
         UpdateOrangeGemModifier(inst)
         UpdateGreenGemModifier(inst)
         UpdateGearDamageModifier(inst)
+        UpdateAlignmentModifiers(inst)
         if ENABLE_EQUIPMENT_REPAIR then
             EquipmentRepair.Start(inst)
         end
