@@ -12,6 +12,7 @@ local unpack_compat = table.unpack or unpack
 local SCANNER_SLOT_COLUMNS = 5
 local SCANNER_TOTAL_SLOT_ROWS = 3
 local GEARS_GENERATION_INTERVAL_DAYS = 2
+local SCANNER_GENERATE_GEARS = GetModConfigData("scanner_generate_gears") ~= false
 local MODULE_REPAIR_INTERVAL_SECONDS = 60
 local MODULE_REPAIR_PERCENT = 0.01
 local SCANNER_CONTAINER_PERISH_MULT = TUNING.PERISH_FRIDGE_MULT or 0.5
@@ -686,7 +687,9 @@ end
 
 local function OnSave(inst, data)
     data.owner_userid = inst._owner_userid
-    data.next_gears_cycle = inst._next_gears_cycle
+    if SCANNER_GENERATE_GEARS then
+        data.next_gears_cycle = inst._next_gears_cycle
+    end
 end
 
 local function OnLoad(inst, data)
@@ -694,9 +697,11 @@ local function OnLoad(inst, data)
         inst:SetOwnerUserId(data.owner_userid)
     end
 
-    local current_cycles = (TheWorld ~= nil and TheWorld.state ~= nil and TheWorld.state.cycles) or 0
-    inst._next_gears_cycle = (data ~= nil and data.next_gears_cycle) or (current_cycles + GEARS_GENERATION_INTERVAL_DAYS)
-    OnCyclesChanged(inst, current_cycles)
+    if SCANNER_GENERATE_GEARS then
+        local current_cycles = (TheWorld ~= nil and TheWorld.state ~= nil and TheWorld.state.cycles) or 0
+        inst._next_gears_cycle = (data ~= nil and data.next_gears_cycle) or (current_cycles + GEARS_GENERATION_INTERVAL_DAYS)
+        OnCyclesChanged(inst, current_cycles)
+    end
 end
 
 local function OnRemoveEntity(inst)
@@ -747,9 +752,11 @@ local function fn()
     inst._amulet_repair_task = nil
     inst.SetOwnerUserId = SetOwnerUserId
 
-    inst:WatchWorldState("cycles", OnCyclesChanged)
-    local current_cycles = (TheWorld ~= nil and TheWorld.state ~= nil and TheWorld.state.cycles) or 0
-    inst._next_gears_cycle = current_cycles + GEARS_GENERATION_INTERVAL_DAYS
+    if SCANNER_GENERATE_GEARS then
+        inst:WatchWorldState("cycles", OnCyclesChanged)
+        local current_cycles = (TheWorld ~= nil and TheWorld.state ~= nil and TheWorld.state.cycles) or 0
+        inst._next_gears_cycle = current_cycles + GEARS_GENERATION_INTERVAL_DAYS
+    end
     inst._module_repair_task = inst:DoPeriodicTask(MODULE_REPAIR_INTERVAL_SECONDS, RepairAllModules)
     inst._book_repair_task = inst:DoPeriodicTask(BOOK_REPAIR_INTERVAL_SECONDS, RepairAllBooks)
     inst._amulet_repair_task = inst:DoPeriodicTask(AMULET_REPAIR_INTERVAL_SECONDS, RepairAllAmulets)

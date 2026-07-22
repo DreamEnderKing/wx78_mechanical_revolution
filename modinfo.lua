@@ -26,6 +26,16 @@ configuration_options = {
         default = true,
     },
     {
+        name = "scanner_generate_gears",
+        label = "Scanner Gear Generation",
+        hover = "Allow the Bio Scanalyzer container to generate one Gear every two days.",
+        options = {
+            { description = "On", data = true },
+            { description = "Off", data = false },
+        },
+        default = true,
+    },
+    {
         name = "material_enhancement",
         label = "Material Enhancement",
         hover = "Master switch for WX-78 Mechanical Revolution material systems.",
@@ -74,6 +84,26 @@ configuration_options = {
             { description = "Off", data = false },
         },
         default = true,
+    },
+    {
+        name = "convenience_recipes",
+        label = "Convenience Recipes",
+        hover = "Enable WX-78-only utility recipes: Bio Data/Papyrus exchange and Transistor to Scrap conversion.",
+        options = {
+            { description = "On", data = true },
+            { description = "Off", data = false },
+        },
+        default = true,
+    },
+    {
+        name = "stacksize_copy_material_config",
+        label = "Spatializer Copy List",
+        hover = "Prefab:days entries for the future Spatializer material-copy system. Advanced users can edit the matching Lua table file for a wider list.",
+        options = {
+            { description = "Default", data = "rope:2,boards:2,cutstone:2,moonrocknugget:3,thulecite:4,marble:3,horrorfuel:3,moonglass_charged:3,purebrilliance:5,dreadstone:5,beeswax:3,charcoal:2,twigs:1,trinket_6:2,gears:4,goldnugget:2,livinglog:4,redgem:5,bluegem:5,yellowgem:5,orangegem:6,purplegem:6,greengem:8,opalpreciousgem:10,transistor:3,lunarplant_husk:4,voidcloth:4" },
+            { description = "Off", data = false },
+        },
+        default = "rope:2,boards:2,cutstone:2,moonrocknugget:3,thulecite:4,marble:3,horrorfuel:3,moonglass_charged:3,purebrilliance:5,dreadstone:5,beeswax:3,charcoal:2,twigs:1,trinket_6:2,gears:4,goldnugget:2,livinglog:4,redgem:5,bluegem:5,yellowgem:5,orangegem:6,purplegem:6,greengem:8,opalpreciousgem:10,transistor:3,lunarplant_husk:4,voidcloth:4",
     },
     {
         name = "scanner_container_hotkey",

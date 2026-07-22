@@ -17,10 +17,13 @@
 ## Current Feature
 
 - `scanner_enhancement`: imports Mod A's scanner container and scanalyzer behavior.
+- `scanner_generate_gears`: controls scanner-container gear generation, currently 1 Gear every 2 days.
 - `material_enhancement`: adds the new material enhancement component and equipment-slot repair foundation.
 - `material_embedding`: controls the Apply Module material embedding action.
 - `material_passives`: controls passive stat effects from embedded materials.
 - `equipment_repair`: controls equipped item repair ticks.
+- `convenience_recipes`: controls WX-78-only Bio Data/Papyrus exchange and Transistor to Scrap conversion recipes.
+- `stacksize_copy_material_config`: controls future Spatializer material copy entries as `prefab:days`.
 
 ## Material System Notes
 
@@ -28,3 +31,4 @@
 - Keep editable repair prefab lists in `scripts/mechanical_revolution/prefab/equipment_repair_lists.lua`.
 - Prefer explicit prefab allowlists for shadow/lunar/electric/ancient repair categories; tags may be used only as a secondary convenience after manual lists are stable.
 - Saltrock and butter are intentionally excluded from the first material system; do not re-add without a new explicit design.
+- Keep the future Spatializer material copy defaults in `scripts/mechanical_revolution/prefab/stacksize_copy_materials.lua`; prefer `prefab:days` entries and avoid hard-coding the list in the circuit logic.
