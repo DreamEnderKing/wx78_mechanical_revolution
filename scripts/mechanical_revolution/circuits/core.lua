@@ -107,6 +107,10 @@ local function UpdateDigestionFoodMod(inst)
             health, hunger, sanity = inst._wx78_revolution_old_food_mod_fn(eater, health, hunger, sanity, food, feeder)
         end
 
+        if food ~= nil and food.components ~= nil and food.components.edible ~= nil and food.components.edible.foodtype == FOODTYPE.GEARS then
+            return health, hunger, sanity
+        end
+
         local invert_negative = IsSkillActivated(inst, "wx78_circuitry_gammabuffs_1")
         health = ApplyRedigestionFoodDelta(health, invert_negative)
         hunger = ApplyRedigestionFoodDelta(hunger, invert_negative)
