@@ -14,7 +14,6 @@ local DEFAULT_COPY_MATERIAL_DAYS =
     charcoal = 2,
     twigs = 1,
     trinket_6 = 2,
-    gears = 4,
     goldnugget = 2,
     livinglog = 4,
     redgem = 5,
