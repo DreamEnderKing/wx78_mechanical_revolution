@@ -23,6 +23,7 @@
 - `material_passives`: controls passive stat effects from embedded materials.
 - `equipment_repair`: controls equipped item repair ticks.
 - `convenience_recipes`: controls WX-78-only Bio Data/Papyrus exchange, Transistor to Scrap conversion, and stat-to-Gear synthesis recipes.
+- `skilltree_enhancement`: raises WX-78's skill point cap to 25 and removes Shadow/Lunar allegiance mutual exclusion.
 - `circuit_enhancement`: master switch for circuit changes.
 - `bee_trinity_circuit`: makes Beanbooster combine the three super alpha dimension circuits while keeping vanilla Beanbooster healing/shield behavior.
 - `circuits/core.lua`: keeps low-risk circuit recipe, scan, combat, and passive changes.

@@ -88,7 +88,17 @@ configuration_options = {
     {
         name = "convenience_recipes",
         label = "Convenience Recipes",
-        hover = "Enable WX-78-only utility recipes: Bio Data/Papyrus exchange and Transistor to Scrap conversion.",
+        hover = "Enable WX-78-only utility recipes: Bio Data/Papyrus exchange, Transistor to Scrap conversion, and stat-to-Gear synthesis.",
+        options = {
+            { description = "On", data = true },
+            { description = "Off", data = false },
+        },
+        default = true,
+    },
+    {
+        name = "skilltree_enhancement",
+        label = "Skill Tree Enhancement",
+        hover = "Raise WX-78's skill point cap to 25 and allow both Shadow and Lunar allegiance skills.",
         options = {
             { description = "On", data = true },
             { description = "Off", data = false },

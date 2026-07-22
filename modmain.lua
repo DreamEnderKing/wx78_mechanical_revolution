@@ -27,6 +27,10 @@ if GetModConfigData("material_enhancement") then
     end
 end
 
+if GetModConfigData("skilltree_enhancement") then
+    modimport("scripts/mechanical_revolution/skilltree_enhancement.lua")
+end
+
 if GetModConfigData("circuit_enhancement") then
     modimport("scripts/mechanical_revolution/circuits/core.lua")
     if GetModConfigData("bee_trinity_circuit") then
