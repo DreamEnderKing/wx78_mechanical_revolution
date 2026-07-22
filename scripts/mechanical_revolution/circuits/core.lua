@@ -38,6 +38,19 @@ local function HasModule(inst, name)
     return GetModuleCount(inst, name) > 0
 end
 
+local function IsSkillActivated(inst, skill)
+    return inst.components ~= nil
+        and inst.components.skilltreeupdater ~= nil
+        and inst.components.skilltreeupdater:IsActivated(skill)
+end
+
+local function ApplyRedigestionFoodDelta(delta, invert_negative)
+    if delta < 0 then
+        return invert_negative and -delta or 0
+    end
+    return delta * 2
+end
+
 local function HasAnyTag(inst, tags)
     if inst == nil then
         return false
@@ -94,9 +107,10 @@ local function UpdateDigestionFoodMod(inst)
             health, hunger, sanity = inst._wx78_revolution_old_food_mod_fn(eater, health, hunger, sanity, food, feeder)
         end
 
-        health = health < 0 and 0 or health * 2
-        hunger = hunger < 0 and 0 or hunger * 2
-        sanity = sanity < 0 and 0 or sanity * 2
+        local invert_negative = IsSkillActivated(inst, "wx78_circuitry_gammabuffs_1")
+        health = ApplyRedigestionFoodDelta(health, invert_negative)
+        hunger = ApplyRedigestionFoodDelta(hunger, invert_negative)
+        sanity = ApplyRedigestionFoodDelta(sanity, invert_negative)
         return health, hunger, sanity
     end
     inst._wx78_revolution_food_mod_active = true

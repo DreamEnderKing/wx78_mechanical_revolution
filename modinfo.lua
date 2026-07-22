@@ -1,6 +1,6 @@
 name = "WX78: Mechanical Revolution"
 author = "Dream & Codex"
-version = "0.1.0"
+version = "1.0.0"
 description = "WX78: Mechanical Revolution. Keeps vanilla skill-tree slot logic and improves WX-78 systems one piece at a time."
 
 api_version = 10
