@@ -1,63 +1,25 @@
 local ENABLE_PASSIVES = GetModConfigData("material_passives") ~= false
 
+-- recipe.level is a TechTree table: { SCIENCE = 1, MAGIC = 0, ANCIENT = 0, CELESTIAL = 0, ... }
+-- Filter recipes by tech key (e.g. "SCIENCE") and minimum level value.
+local function GetRecipesByTech(tech_key, min_level)
+    local recipes = {}
+    for recname, recipe in pairs(AllRecipes) do
+        if recipe.level ~= nil and (recipe.level[tech_key] or 0) >= min_level then
+            table.insert(recipes, recname)
+        end
+    end
+    return recipes
+end
+
 local GOLD_RECIPES =
 {
-    { amount = 2, recipes = { "researchlab" } },
-    { amount = 5, recipes = { "researchlab2" } },
+    { amount = 2, recipes = GetRecipesByTech("SCIENCE", 1) },
+    { amount = 5, recipes = GetRecipesByTech("SCIENCE", 2) },
     { amount = 10, recipes = { "transmute_log", "transmute_twigs", "transmute_flint", "transmute_rocks", "transmute_meat", "transmute_smallmeat" } },
-    { amount = 12, recipes = { "bookstation", "book_horticulture", "book_research_station", "book_birds", "book_fish", "book_light", "book_rain" }, tags = { "bookbuilder", "reader" } },
+    { amount = 12, recipes = CombineRecipes({ "bookstation" }, GetRecipesByTech("BOOKCRAFT", 1)), tags = { "bookbuilder", "reader" } },
     { amount = 15, recipes = { "transmute_bluegem", "transmute_redgem", "transmute_purplegem", "transmute_goldnugget", "transmute_nitre", "transmute_marble", "transmute_cutstone", "transmute_moonrocknugget" } },
     { amount = 20, recipes = { "transmute_orangegem", "transmute_yellowgem", "transmute_greengem", "transmute_opalpreciousgem", "transmute_horrorfuel", "transmute_dreadstone", "transmute_nightmarefuel", "transmute_purebrilliance", "transmute_moonglass_charged" } },
-}
-
-local CELESTIAL_STATION_RECIPES =
-{
-    "moonrockidol",
-    "multiplayer_portal_moonrock_constr_plans",
-    "moon_mushroomhat",
-    "bathbomb",
-    "moonglassaxe",
-    "glasscutter",
-    "carpentry_blade_moonglass",
-    "turf_meteor",
-    "turf_fungus_moon",
-    "chesspiece_butterfly_sketch",
-    "chesspiece_moon_sketch",
-}
-
-local SHADOW_FORGE_RECIPES =
-{
-    "slingshotammo_gelblob",
-    "slingshotammo_horrorfuel",
-    "slingshot_handle_voidcloth",
-    "armor_voidcloth",
-    "voidclothhat",
-    "voidcloth_umbrella",
-    "voidcloth_scythe",
-    "voidcloth_boomerang",
-    "voidcloth_kit",
-    "beeswax_spray",
-    "shadow_beef_bell",
-    "saddle_shadow",
-    "shadow_battleaxe",
-    "gelblob_storage_kit",
-}
-
-local LUNAR_FORGE_RECIPES =
-{
-    "slingshotammo_lunarplanthusk",
-    "slingshotammo_purebrilliance",
-    "armor_lunarplant",
-    "lunarplanthat",
-    "bomb_lunarplant",
-    "staff_lunarplant",
-    "sword_lunarplant",
-    "pickaxe_lunarplant",
-    "shovel_lunarplant",
-    "lunarplant_kit",
-    "beargerfur_sack",
-    "deerclopseyeball_sentryward_kit",
-    "houndstooth_blowpipe",
 }
 
 local function CombineRecipes(first, second)
@@ -73,11 +35,11 @@ end
 
 local LIVINGLOG_RECIPES =
 {
-    { amount = 5, recipes = { "researchlab4" } },
-    { amount = 10, recipes = CombineRecipes({ "researchlab3" }, CELESTIAL_STATION_RECIPES) },
-    { amount = 15, recipes = { "thulecite", "wall_ruins_item", "nightmare_timepiece", "orangeamulet", "yellowamulet", "greenamulet", "orangestaff", "yellowstaff", "greenstaff", "multitool_axe_pickaxe", "ruinshat", "armorruins", "ruins_bat", "eyeturret_item", "shadow_forge_kit", "lunar_forge_kit" } },
-    { amount = 20, recipes = SHADOW_FORGE_RECIPES, requires_shadow = 5 },
-    { amount = 20, recipes = LUNAR_FORGE_RECIPES, requires_lunar = 5 },
+    { amount = 5, recipes = GetRecipesByTech("MAGIC", 4) },
+    { amount = 10, recipes = CombineRecipes(GetRecipesByTech("MAGIC", 3), GetRecipesByTech("CELESTIAL", 1)) },
+    { amount = 15, recipes = GetRecipesByTech("ANCIENT", 1) },
+    { amount = 20, recipes = GetRecipesByTech("SHADOWFORGING", 1), requires_shadow = 5 },
+    { amount = 20, recipes = GetRecipesByTech("LUNARFORGING", 1), requires_lunar = 5 },
 }
 
 local MATERIAL_RECIPE_SET = {}
