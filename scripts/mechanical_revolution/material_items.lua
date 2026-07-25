@@ -6,7 +6,10 @@ ACTIONS.APPLYMODULE.fn = function(act)
         and act.invobject.components ~= nil
         and act.invobject.components.wx78_revolution_materialitem ~= nil
     then
-        return act.invobject.components.wx78_revolution_materialitem:OnApplied(act.doer)
+        local result = act.invobject.components.wx78_revolution_materialitem:OnApplied(act.doer)
+        if result then
+            return true
+        end
     end
     return old_applymodule_fn(act)
 end

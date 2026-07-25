@@ -47,7 +47,7 @@ return
 
     electric =
     {
-        "wx78module_taser",
+        "wx78_drone_zap_remote",
         "nightstick",
         "yoth_knightstick",
         "firestaff",
