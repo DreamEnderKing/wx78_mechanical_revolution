@@ -279,6 +279,66 @@ PatchRecipe("wx78module_music", {
 
 AddCreatureScanDataDefinition("pigman", "light2", 3)
 
+AddPrefabPostInit("wx78_drone_zap_projectile_fx", function(inst)
+    if not TheWorld.ismastersim then return end
+    if inst._wx78_revolution_patched then return end
+    inst._wx78_revolution_patched = true
+
+    local old_Launch = inst.Launch
+    inst.Launch = function(inst, x, y, z)
+        if inst.caster ~= nil and inst.caster:IsValid() and inst.caster.prefab == "wx78" then
+            local gear_mult = GetGearDamageMultBonus(inst.caster)
+            local planar = GetPlanarDamage(inst.caster)
+            inst.damage = TUNING.SKILLS.WX78.ZAPDRONE_DAMAGE * (1 + gear_mult)
+            inst.components.combat:SetDefaultDamage(inst.damage)
+            inst._wx78_planar_damage = planar
+        end
+        return old_Launch(inst, x, y, z)
+    end
+
+    inst:DoTaskInTime(0, function(inst)
+        local old_OnAttackedTarget = inst._OnAttackedTarget
+        inst._OnAttackedTarget = function(inst, target)
+            if old_OnAttackedTarget ~= nil then
+                old_OnAttackedTarget(inst, target)
+            end
+            local planar = inst._wx78_planar_damage or 0
+            if planar > 0 and target ~= nil and target:IsValid()
+                and target.components.combat ~= nil
+                and inst.caster ~= nil and inst.caster:IsValid()
+            then
+                target.components.combat:GetAttacked(inst.caster, planar, nil, "electric")
+            end
+        end
+    end)
+end)
+
+AddComponentPostInit("wx78_taserbuildup", function(self)
+    if self._wx78_revolution_patched then return end
+    self._wx78_revolution_patched = true
+
+    local old_GetBlastDamage = self.GetBlastDamage
+    function self:GetBlastDamage()
+        return old_GetBlastDamage(self) + GetPlanarDamage(self.inst)
+    end
+
+    local old_OnAttacked = self.OnAttacked
+    function self:OnAttacked(data, ...)
+        old_OnAttacked(self, data, ...)
+        if data ~= nil and data.attacker ~= nil
+            and data.attacker.components.combat ~= nil
+            and data.attacker.components.health ~= nil
+            and not data.attacker.components.health:IsDead()
+        then
+            local planar = GetPlanarDamage(self.inst)
+            if planar > 0 then
+                data.attacker.components.combat:GetAttacked(self.inst, planar, nil, "electric")
+            end
+        end
+    end
+end)
+
+
 AddPrefabPostInit("wx78", function(inst)
     if not TheWorld.ismastersim then
         return

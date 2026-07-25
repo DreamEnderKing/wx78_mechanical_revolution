@@ -1,7 +1,5 @@
 local ENABLE_PASSIVES = GetModConfigData("material_passives") ~= false
 
--- recipe.level is a TechTree table: { SCIENCE = 1, MAGIC = 0, ANCIENT = 0, CELESTIAL = 0, ... }
--- Filter recipes by tech key (e.g. "SCIENCE") and minimum level value.
 local function GetRecipesByTech(tech_key, min_level)
     local recipes = {}
     for recname, recipe in pairs(AllRecipes) do
