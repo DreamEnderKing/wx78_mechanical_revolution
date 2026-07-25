@@ -1,5 +1,28 @@
 local MaterialDefs = require("mechanical_revolution/material_defs")
 
+local function ReadMaterialAmount(owner, prefab)
+    if owner == nil then
+        return 0
+    end
+    if owner.components ~= nil and owner.components.wx78_revolution_materials ~= nil then
+        return owner.components.wx78_revolution_materials:GetAmount(prefab)
+    end
+    local nets = owner._wx78_revolution_material_nets
+    return nets ~= nil and nets[prefab] ~= nil and nets[prefab]:value() or 0
+end
+
+local function IsKnownMaterial(prefab)
+    return MaterialDefs.MATERIALS[prefab] ~= nil
+end
+
+local function IsMaterialFull(owner, prefab)
+    local def = MaterialDefs.MATERIALS[prefab]
+    if def == nil then
+        return true
+    end
+    return ReadMaterialAmount(owner, prefab) >= def.max
+end
+
 local old_applymodule_fn = ACTIONS.APPLYMODULE.fn
 ACTIONS.APPLYMODULE.fn = function(act)
     if act.invobject ~= nil
@@ -10,6 +33,7 @@ ACTIONS.APPLYMODULE.fn = function(act)
         if result then
             return true
         end
+        return false
     end
     return old_applymodule_fn(act)
 end
@@ -20,7 +44,9 @@ AddComponentAction("INVENTORY", "wx78_revolution_materialitem", function(inst, d
         and inst:HasTag("wx78_revolution_material")
         and doer.prefab == "wx78"
     then
-        table.insert(actions, ACTIONS.APPLYMODULE)
+        if IsKnownMaterial(inst.prefab) and not IsMaterialFull(doer, inst.prefab) then
+            table.insert(actions, ACTIONS.APPLYMODULE)
+        end
     end
 end)
 
@@ -33,30 +59,21 @@ for _, prefab in ipairs(MaterialDefs.ORDER) do
     end)
 end
 
--- For nightmarefuel and horrorfuel, the vanilla game uses useabletargeteditem
--- (USEITEM action) for WX-78's shadow skill tree consumption. This takes priority
--- over our APPLYMODULE embedding. Override the ValidTarget check so that embedding
--- takes priority when the material is not yet full, and vanilla consumption only
--- becomes available once the material is maxed out.
 local SHADOW_FUEL_PREFABS = { nightmarefuel = true, horrorfuel = true }
 for prefab in pairs(SHADOW_FUEL_PREFABS) do
     AddPrefabPostInit(prefab, function(inst)
         local old_valid_target = inst.UseableTargetedItem_ValidTarget
-        inst.UseableTargetedItem_ValidTarget = function(target, doer)
+        inst.UseableTargetedItem_ValidTarget = function(inst_obj, target, doer)
             local owner = target or doer
             if owner ~= nil
                 and owner.prefab == "wx78"
-                and owner.components ~= nil
-                and owner.components.wx78_revolution_materials ~= nil
-                and owner.components.wx78_revolution_materials:IsKnownMaterial(inst.prefab)
-                and not owner.components.wx78_revolution_materials:IsFull(inst.prefab)
+                and IsKnownMaterial(inst_obj.prefab)
+                and not IsMaterialFull(owner, inst_obj.prefab)
             then
-                -- Material not full yet: block vanilla USEITEM, force embedding via APPLYMODULE
                 return false
             end
-            -- Material full or not WX-78: fall back to vanilla behavior
             if old_valid_target ~= nil then
-                return old_valid_target(target, doer)
+                return old_valid_target(inst_obj, target, doer)
             end
             return false
         end
