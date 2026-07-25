@@ -32,3 +32,33 @@ for _, prefab in ipairs(MaterialDefs.ORDER) do
         end
     end)
 end
+
+-- For nightmarefuel and horrorfuel, the vanilla game uses useabletargeteditem
+-- (USEITEM action) for WX-78's shadow skill tree consumption. This takes priority
+-- over our APPLYMODULE embedding. Override the ValidTarget check so that embedding
+-- takes priority when the material is not yet full, and vanilla consumption only
+-- becomes available once the material is maxed out.
+local SHADOW_FUEL_PREFABS = { nightmarefuel = true, horrorfuel = true }
+for prefab in pairs(SHADOW_FUEL_PREFABS) do
+    AddPrefabPostInit(prefab, function(inst)
+        local old_valid_target = inst.UseableTargetedItem_ValidTarget
+        inst.UseableTargetedItem_ValidTarget = function(target, doer)
+            local owner = target or doer
+            if owner ~= nil
+                and owner.prefab == "wx78"
+                and owner.components ~= nil
+                and owner.components.wx78_revolution_materials ~= nil
+                and owner.components.wx78_revolution_materials:IsKnownMaterial(inst.prefab)
+                and not owner.components.wx78_revolution_materials:IsFull(inst.prefab)
+            then
+                -- Material not full yet: block vanilla USEITEM, force embedding via APPLYMODULE
+                return false
+            end
+            -- Material full or not WX-78: fall back to vanilla behavior
+            if old_valid_target ~= nil then
+                return old_valid_target(target, doer)
+            end
+            return false
+        end
+    end)
+end
