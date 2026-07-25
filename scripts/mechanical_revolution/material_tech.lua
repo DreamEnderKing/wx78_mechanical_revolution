@@ -33,8 +33,8 @@ local GOLD_RECIPES =
 
 local LIVINGLOG_RECIPES =
 {
-    { amount = 5, recipes = GetRecipesByTech("MAGIC", 4) },
-    { amount = 10, recipes = CombineRecipes(GetRecipesByTech("MAGIC", 3), GetRecipesByTech("CELESTIAL", 1)) },
+    { amount = 5, recipes = GetRecipesByTech("MAGIC", 3) },
+    { amount = 10, recipes = CombineRecipes(GetRecipesByTech("MAGIC", 4), GetRecipesByTech("CELESTIAL", 1)) },
     { amount = 15, recipes = GetRecipesByTech("ANCIENT", 1) },
     { amount = 20, recipes = GetRecipesByTech("SHADOWFORGING", 1), requires_shadow = 5 },
     { amount = 20, recipes = GetRecipesByTech("LUNARFORGING", 1), requires_lunar = 5 },
