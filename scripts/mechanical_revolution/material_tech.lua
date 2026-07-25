@@ -12,16 +12,6 @@ local function GetRecipesByTech(tech_key, min_level)
     return recipes
 end
 
-local GOLD_RECIPES =
-{
-    { amount = 2, recipes = GetRecipesByTech("SCIENCE", 1) },
-    { amount = 5, recipes = GetRecipesByTech("SCIENCE", 2) },
-    { amount = 10, recipes = { "transmute_log", "transmute_twigs", "transmute_flint", "transmute_rocks", "transmute_meat", "transmute_smallmeat" } },
-    { amount = 12, recipes = CombineRecipes({ "bookstation" }, GetRecipesByTech("BOOKCRAFT", 1)), tags = { "bookbuilder", "reader" } },
-    { amount = 15, recipes = { "transmute_bluegem", "transmute_redgem", "transmute_purplegem", "transmute_goldnugget", "transmute_nitre", "transmute_marble", "transmute_cutstone", "transmute_moonrocknugget" } },
-    { amount = 20, recipes = { "transmute_orangegem", "transmute_yellowgem", "transmute_greengem", "transmute_opalpreciousgem", "transmute_horrorfuel", "transmute_dreadstone", "transmute_nightmarefuel", "transmute_purebrilliance", "transmute_moonglass_charged" } },
-}
-
 local function CombineRecipes(first, second)
     local recipes = {}
     for _, recname in ipairs(first or {}) do
@@ -32,6 +22,16 @@ local function CombineRecipes(first, second)
     end
     return recipes
 end
+
+local GOLD_RECIPES =
+{
+    { amount = 2, recipes = GetRecipesByTech("SCIENCE", 1) },
+    { amount = 5, recipes = GetRecipesByTech("SCIENCE", 2) },
+    { amount = 10, recipes = { "transmute_log", "transmute_twigs", "transmute_flint", "transmute_rocks", "transmute_meat", "transmute_smallmeat" } },
+    { amount = 12, recipes = CombineRecipes({ "bookstation" }, GetRecipesByTech("BOOKCRAFT", 1)), tags = { "bookbuilder", "reader" } },
+    { amount = 15, recipes = { "transmute_bluegem", "transmute_redgem", "transmute_purplegem", "transmute_goldnugget", "transmute_nitre", "transmute_marble", "transmute_cutstone", "transmute_moonrocknugget" } },
+    { amount = 20, recipes = { "transmute_orangegem", "transmute_yellowgem", "transmute_greengem", "transmute_opalpreciousgem", "transmute_horrorfuel", "transmute_dreadstone", "transmute_nightmarefuel", "transmute_purebrilliance", "transmute_moonglass_charged" } },
+}
 
 local LIVINGLOG_RECIPES =
 {
