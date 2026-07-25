@@ -115,7 +115,7 @@ local function UpdateOrangeGemModifier(inst)
 
     if inst.components.playervision ~= nil then
         if enabled then
-            inst.components.playervision:PushForcedNightVision(NIGHTVISION_SOURCE, 1)
+            inst.components.playervision:PushForcedNightVision(NIGHTVISION_SOURCE, 1, nil, nil, nil, true)
         else
             inst.components.playervision:PopForcedNightVision(NIGHTVISION_SOURCE)
         end

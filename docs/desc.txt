@@ -47,7 +47,13 @@ Embed materials for long-term scaling (linear up to cap):
 [*] Dreadstone/Pure Brilliance → Planar damage
 [*] Gears (20 cap) → Damage multiplier up to 3.0x
 [*] Scrap Wire → Enhanced circuit count
-[*] Gems → Lifesteal/Devour/Night vision/Movement speed/Crafting cost halving/Equipment repair
+[*] Red Gem → Lifesteal on attack
+[*] Blue Gem → Freeze attack
+[*] Yellow Gem → Devour (restore hunger on kill)
+[*] Orange Gem → Lightspeed Engine (movement speed + night vision)
+[*] Purple Gem → Sleep attack
+[*] Green Gem → Construction optimization (crafting cost halved)
+[*] Iridescent Gem → Shadow/Lunar equipment repair
 [/list]
 Shadow/Lunar Affinity are internal values and do not align WX-78 with either in-game faction.
 
