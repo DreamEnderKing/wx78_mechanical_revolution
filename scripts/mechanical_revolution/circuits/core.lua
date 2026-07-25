@@ -148,16 +148,24 @@ local function GetGearDamageMultBonus(inst)
     return stats ~= nil and (stats.gear_damage_mult_bonus or 0) or 0
 end
 
+local SCREECH_DAMAGE_COOLDOWN = 2.0  -- seconds between damage ticks
+
 local function DoScreechDamage(inst)
     local count = math.max(1, GetModuleCount(inst, "screech"))
     local range = count * TUNING.WX78_SCREECH_RANGE
     local x, y, z = inst.Transform:GetWorldPosition()
     local damage = (10 + GetPlanarDamage(inst) * 0.5) * (1 + GetGearDamageMultBonus(inst))
 
+    local hit_count = 0
     for _, target in ipairs(TheSim:FindEntities(x, y, z, range, { "_combat", "_health" }, { "INLIMBO", "epic" })) do
         if IsScreechTarget(inst, target) then
             target.components.combat:GetAttacked(inst, damage)
+            hit_count = hit_count + 1
         end
+    end
+
+    if hit_count > 0 then
+        print("[WX78Revolution] Screech tick: range=" .. range .. " damage=" .. damage .. " hits=" .. hit_count)
     end
 end
 
@@ -169,9 +177,29 @@ local function PatchScreechState(sg)
 
     state.tags = { "overridelocomote", "canrotate", "noattack" }
 
+    local old_onenter = state.onenter
+    state.onenter = function(inst, ...)
+        if old_onenter ~= nil then
+            old_onenter(inst, ...)
+        end
+        if HasModule(inst, "screech") then
+            inst._wx78_screech_dmg_cd = 0  -- fire first tick immediately
+            print("[WX78Revolution] Screech loop entered, damage cd=" .. SCREECH_DAMAGE_COOLDOWN .. "s")
+        end
+    end
+
+    local old_onexit = state.onexit
+    state.onexit = function(inst, ...)
+        if HasModule(inst, "screech") then
+            print("[WX78Revolution] Screech loop exited")
+        end
+        if old_onexit ~= nil then
+            old_onexit(inst, ...)
+        end
+    end
+
     local old_onupdate = state.onupdate
     state.onupdate = function(inst, dt)
-        local old_cd = inst.sg.statemem.scarecd or 0
         if old_onupdate ~= nil then
             old_onupdate(inst, dt)
         end
@@ -180,8 +208,13 @@ local function PatchScreechState(sg)
         else
             inst.components.locomotor:Stop()
         end
-        if old_cd <= 0 and HasModule(inst, "screech") then
-            DoScreechDamage(inst)
+        -- Independent damage cooldown, separate from vanilla panic ticks.
+        if HasModule(inst, "screech") then
+            inst._wx78_screech_dmg_cd = (inst._wx78_screech_dmg_cd or 0) - dt
+            if inst._wx78_screech_dmg_cd <= 0 then
+                DoScreechDamage(inst)
+                inst._wx78_screech_dmg_cd = SCREECH_DAMAGE_COOLDOWN
+            end
         end
     end
 
