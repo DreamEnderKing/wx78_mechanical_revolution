@@ -3,6 +3,9 @@ author = "Dream & Codex"
 version = "1.0.0"
 description = "WX78: Mechanical Revolution. Keeps vanilla skill-tree slot logic and improves WX-78 systems one piece at a time."
 
+icon = "modicon.tex"
+icon_atlas = "modicon.xml"
+
 api_version = 10
 dst_compatible = true
 dont_starve_compatible = false

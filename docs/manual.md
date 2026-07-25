@@ -34,7 +34,9 @@
 
 ## 扫描仪
 
-扫描仪保留了 Mod A 中比较舒服的部分：
+> 感谢灵感来源 [WX-78: Mechanical Ascent](https://steamcommunity.com/sharedfiles/filedetails/?id=3049588674)！
+
+扫描仪保留了该 Mod 中比较舒服的部分：
 
 - 快速扫描。
 - 扫描仪便携容器。
@@ -146,6 +148,8 @@ WX-78 获得以下常驻便利配方：
 该功能不修改电路槽位上限，不处理 6/7 格切世界逻辑。
 
 ## 电路增强
+
+> 感谢灵感来源 [WX78 Mechanical Ascent](https://steamcommunity.com/sharedfiles/filedetails/?id=3389064183)！
 
 主要电路改动：
 
