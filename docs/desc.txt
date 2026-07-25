@@ -1,0 +1,128 @@
+[h1]WX78: Mechanical Revolution[/h1]
+Version 1.2.1
+
+A QoL enhancement mod for WX-78, reducing maintenance, strengthening long-term growth, while keeping the original circuit slot system.
+
+[h2]Credits[/h2]
+Thanks to the following mods for inspiration:
+[list]
+[*] Scanner system inspired by [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3049588674]WX-78: Mechanical Ascent[/url]
+[*] Circuit enhancements inspired by [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3389064183]WX78 Mechanical Ascent[/url]
+[/list]
+
+[h2]Configuration Options[/h2]
+[list]
+[*] Scanner Enhancement: Fast scan + portable container
+[*] Scanner Gear Generation: Scanner generates 1 gear every 2 days
+[*] Material Enhancement: Material embedding system
+[*] Material Embedding: Embed materials to gain passives
+[*] Material Passives: Enable passive bonuses from materials
+[*] Equipment Repair: Auto-repair equipped items
+[*] Material Panel: Material progress & stats panel
+[*] Convenience Recipes: WX-exclusive convenience recipes
+[*] Skill Tree Enhancement: Skill cap raised to 25, both shadow and lunar skills can be unlocked
+[*] Circuit Enhancement: Circuit buffs
+[*] Beanbooster Trinity: Beanbooster gains all three super-circuit stats
+[*] Spatializer Copy List: Configure material copy list for Spatializer circuit
+[*] Scanner Container Hotkey: Scanner container hotkey
+[*] Debug Logs: Debug logging
+[/list]
+
+[h2]Scanner[/h2]
+[list]
+[*] Fast scanning
+[*] Portable container
+[*] Optional gear generation (1 every 2 days)
+[/list]
+Technology unlocking is now handled by the material system.
+
+[h2]Material Enhancement[/h2]
+Embed materials for long-term scaling (linear up to cap):
+[list]
+[*] Rope/Boards/Beeswax → Waterproofing
+[*] Boards/Cut Stone/Marble/Moonrock/Thulecite → Physical defense
+[*] Cut Stone/Marble → Knockback resistance
+[*] Moonrock → Reduced sanity aura penalties
+[*] Shadow/Lunar materials → Fixed defense + Shadow/Lunar Affinity
+[*] Dreadstone/Pure Brilliance → Planar damage
+[*] Gears (20 cap) → Damage multiplier up to 3.0x
+[*] Scrap Wire → Enhanced circuit count
+[*] Gems → Lifesteal/Devour/Night vision/Movement speed/Crafting cost halving/Equipment repair
+[/list]
+Shadow/Lunar Affinity are internal values and do not align WX-78 with either in-game faction.
+
+[h2]Gold Nugget & Living Log: Tech Unlock[/h2]
+[h3]Gold Nugget (cap 20)[/h3]
+[list]
+[*] 2: Science Tier 1 (SCIENCE=1)
+[*] 5: Science Tier 2 (SCIENCE=2)
+[*] 10: Basic conversion (wood/stone/meat etc.)
+[*] 12: Bookshelf + all books, grants bookbuilder/reader tags
+[*] 15: Advanced conversion (gems/gold/marble/moonrock etc.)
+[*] 20: Ultimate conversion (orange/yellow/green/iridescent gems, Pure Horror, Dreadstone, Nightmare Fuel, Pure Brilliance, Charged Moonglass)
+[/list]
+[h3]Living Log (cap 20)[/h3]
+[list]
+[*] 5: Magic Tier 3 (MAGIC=3)
+[*] 10: Magic Tier 4 (MAGIC=4) + Celestial Altar (CELESTIAL=1)
+[*] 15: Ancient tech (ANCIENT=1)
+[*] 20 (Shadow): Shadow Forging (requires Shadow Affinity ≥ 5)
+[*] 20 (Lunar): Lunar Forging (requires Lunar Affinity ≥ 5)
+[/list]
+Dual-cultivation allows unlocking both forging lines simultaneously.
+
+[h2]Shadow & Lunar Affinity[/h2]
+Each caps at 5. Difference provides faction counter bonuses:
+[list]
+[*] Higher Shadow → 1.2x damage vs lunar-aligned, 0.8x damage taken from shadow-aligned
+[*] Higher Lunar → 1.2x damage vs shadow-aligned, 0.8x damage taken from lunar-aligned
+[*] Equal values → no counter multiplier
+[/list]
+
+[h2]Equipment Repair[/h2]
+[list]
+[*] Thulecite → Repairs ancient gear
+[*] Electrical Doodad → Repairs electrical gear
+[*] Iridescent Gem → Repairs shadow/lunar gear (scales with Affinity)
+[/list]
+
+[h2]Convenience Recipes[/h2]
+[list]
+[*] Papyrus ↔ Bio-Data
+[*] Electrical Doodad → Scrap
+[*] Craft gear using 60 HP, 75 Hunger, 50 Sanity (each stat must remain ≥ 10 after cost)
+[/list]
+
+[h2]Skill Tree[/h2]
+[list]
+[*] Skill cap increased to 25
+[*] Shadow and Lunar branch skills can be unlocked simultaneously
+[*] Original boss-kill unlock conditions and prerequisites remain
+[/list]
+
+[h2]Circuit Enhancements[/h2]
+[list]
+[*] Acceleration: 2 circuits reach 50% speed cap, reduces heavy object slowdown
+[*] Digestion: Negative food effects nullified, positive doubled; with Gamma I upgrade, negative effects are reversed
+[*] Beanbooster: Merges all three super-circuit stats, retains health regen and shield
+[*] Sonic: Deals area damage
+[*] Spatializer: Copies materials per configuration
+[*] Chessmaster: Enhanced clockwork support, allows crafting clockworks on ancient turf
+[*] Circuitry: Additional damage reduction while blocking (independent of armor)
+[*] Chorus Box: Recipe and pig scan adjustments
+[/list]
+
+[h2]Clockwork Crafting[/h2]
+With Chessmaster circuit equipped and standing on ancient turf, craft loyal clockworks:
+[list]
+[*] Rook: 6 Gears + 40 HP
+[*] Bishop: 8 Gears + 50 HP
+[*] Knight: 10 Gears + 60 HP
+[/list]
+Summoned clockworks are managed by the vanilla clockworktracker follower system.
+
+[h2]Notes[/h2]
+[list]
+[*] It is recommended to start a new test world or backup your save before first use.
+[*] Do not enable other WX mechanical ascent mods simultaneously to avoid conflicts.
+[/list]
