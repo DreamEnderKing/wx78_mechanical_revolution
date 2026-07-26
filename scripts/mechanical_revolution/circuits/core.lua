@@ -244,7 +244,7 @@ local function AlertClockworks(wx, attacker)
     end
 
     local x, y, z = wx.Transform:GetWorldPosition()
-    for _, clockwork in ipairs(TheSim:FindEntities(x, y, z, 18, { "chess", "_combat" }, { "INLIMBO", "FX" })) do
+    for _, clockwork in ipairs(TheSim:FindEntities(x, y, z, 18, { "wx78_revolution_clockwork", "_combat" }, { "INLIMBO", "FX" })) do
         if clockwork.components.combat ~= nil
             and (clockwork.components.follower == nil or clockwork.components.follower:GetLeader() == wx)
         then
@@ -388,6 +388,13 @@ AddPrefabPostInit("wx78", function(inst)
     inst:DoTaskInTime(0, function(wx)
         UpdateMoveSpeed(wx)
         UpdateDigestionFoodMod(wx)
+        -- Ensure clockworktracker exists when chess module is present
+        if HasModule(wx, "chess") and wx.components.clockworktracker == nil then
+            wx:AddComponent("clockworktracker")
+        end
+        if wx.components.clockworktracker ~= nil then
+            wx.components.clockworktracker:SetBonus(wx, GetModuleCount(wx, "chess"), "wx78_revolution_chess")
+        end
     end)
 end)
 
@@ -407,6 +414,16 @@ AddComponentPostInit("upgrademoduleowner", function(self)
         if IsWX78(self.inst) then
             UpdateMoveSpeed(self.inst)
             UpdateDigestionFoodMod(self.inst)
+            -- Sync clockworktracker with chess module
+            local chess_count = GetModuleCount(self.inst, "chess")
+            if chess_count > 0 then
+                if self.inst.components.clockworktracker == nil then
+                    self.inst:AddComponent("clockworktracker")
+                end
+                self.inst.components.clockworktracker:SetBonus(self.inst, chess_count, "wx78_revolution_chess")
+            elseif self.inst.components.clockworktracker ~= nil then
+                self.inst.components.clockworktracker:SetBonus(self.inst, 0, "wx78_revolution_chess")
+            end
         end
         return result
     end

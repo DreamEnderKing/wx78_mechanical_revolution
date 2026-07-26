@@ -113,9 +113,34 @@ local function UpdateOrangeGemModifier(inst)
         end
     end
 
+    -- Server-side night vision: prevents Charlie attacks (no colorcube needed server-side)
     if inst.components.playervision ~= nil then
         if enabled then
-            inst.components.playervision:PushForcedNightVision(NIGHTVISION_SOURCE, 1, nil, nil, nil, true)
+            inst.components.playervision:PushForcedNightVision(NIGHTVISION_SOURCE, 1)
+        else
+            inst.components.playervision:PopForcedNightVision(NIGHTVISION_SOURCE)
+        end
+    end
+end
+
+local function UpdateOrangeGemNightVision(inst)
+    if not ENABLE_PASSIVES then
+        return
+    end
+
+    -- Read orangegem count from netvar (client) or component (server)
+    local amount = 0
+    if inst.components ~= nil and inst.components.wx78_revolution_materials ~= nil then
+        amount = inst.components.wx78_revolution_materials:GetAmount("orangegem")
+    elseif inst._wx78_revolution_material_nets ~= nil and inst._wx78_revolution_material_nets["orangegem"] ~= nil then
+        amount = inst._wx78_revolution_material_nets["orangegem"]:value()
+    end
+
+    local enabled = amount >= 5
+
+    if inst.components.playervision ~= nil then
+        if enabled then
+            inst.components.playervision:PushForcedNightVision(NIGHTVISION_SOURCE, 1, "images/colour_cubes/beaver_vision_cc.tex")
         else
             inst.components.playervision:PopForcedNightVision(NIGHTVISION_SOURCE)
         end
@@ -224,6 +249,13 @@ local function AttachWX78(inst)
     end
 
     if not TheWorld.ismastersim then
+        -- Client-side: night vision is purely visual, handle it here
+        inst:ListenForEvent("wx78_revolution_materials_dirty", function()
+            UpdateOrangeGemNightVision(inst)
+        end)
+        inst:DoTaskInTime(0, function()
+            UpdateOrangeGemNightVision(inst)
+        end)
         return
     end
 

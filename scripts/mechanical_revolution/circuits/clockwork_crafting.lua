@@ -1,3 +1,11 @@
+local DEBUG_ENABLED = GetModConfigData("debug_logs") == true
+
+local function DebugPrint(...)
+    if DEBUG_ENABLED then
+        print("[ClockworkCrafting]", ...)
+    end
+end
+
 local CLOCKWORK_RECIPES =
 {
     wx78_revolution_clockwork_knight =
@@ -32,8 +40,11 @@ local CLOCKWORK_RECIPES =
 local ANCIENT_TILES =
 {
     [WORLD_TILES.UNDERROCK] = true,
+    [WORLD_TILES.BRICK] = true,
     [WORLD_TILES.BRICK_GLOW] = true,
+    [WORLD_TILES.TILES] = true,
     [WORLD_TILES.TILES_GLOW] = true,
+    [WORLD_TILES.TRIM] = true,
     [WORLD_TILES.TRIM_GLOW] = true,
 }
 
@@ -46,18 +57,36 @@ local function GetBuilderPoint(builder, pt)
     end
 end
 
+local function GetTileName(tile_id)
+    -- Map tile IDs to human-readable names
+    local names =
+    {
+        [WORLD_TILES.UNDERROCK] = "岩洞地面",
+        [WORLD_TILES.BRICK] = "发光砖块",
+        [WORLD_TILES.BRICK_GLOW] = "苍白砖块",
+        [WORLD_TILES.TILES] = "发光瓷砖",
+        [WORLD_TILES.TILES_GLOW] = "苍白瓷砖",
+        [WORLD_TILES.TRIM] = "发光镶边",
+        [WORLD_TILES.TRIM_GLOW] = "苍白镶边",
+    }
+    return names[tile_id] or ("未知地皮#" .. tostring(tile_id))
+end
+
 local function IsOnAncientGround(builder, pt)
     pt = GetBuilderPoint(builder, pt)
     if pt == nil or TheWorld == nil or TheWorld.Map == nil then
         return false
     end
 
-    return ANCIENT_TILES[TheWorld.Map:GetTileAtPoint(pt.x, pt.y, pt.z)] == true
+    local tile_id = TheWorld.Map:GetTileAtPoint(pt.x, pt.y, pt.z)
+    return ANCIENT_TILES[tile_id] == true, tile_id
 end
 
 local function HasChessModule(builder)
     local upgrademoduleowner = builder ~= nil and builder.components ~= nil and builder.components.upgrademoduleowner or nil
-    return upgrademoduleowner ~= nil and upgrademoduleowner:GetModuleTypeCount("chess") > 0
+    local count = upgrademoduleowner ~= nil and upgrademoduleowner:GetModuleTypeCount("chess") or 0
+    DebugPrint("HasChessModule:", builder, "count:", count)
+    return count > 0
 end
 
 local function GetClockworkTracker(builder)
@@ -66,35 +95,48 @@ end
 
 local function CanAddClockworkType(builder, chesstype)
     local tracker = GetClockworkTracker(builder)
+    DebugPrint("CanAddClockworkType: tracker=", tracker ~= nil, "chesstype=", chesstype)
     if tracker == nil then
+        DebugPrint("  FAIL: no clockworktracker component on builder")
         return false
     end
 
-    return tracker:CanAddClockwork({
+    local can_add = tracker:CanAddClockwork({
         HasTag = function(_, tag)
             return tag == chesstype
         end,
     })
+    DebugPrint("  CanAddClockwork result:", can_add)
+    return can_add
 end
 
 local function CanBuildClockwork(recipe, builder, pt)
     local data = CLOCKWORK_RECIPES[recipe.name]
     if data == nil then
+        DebugPrint("CanBuildClockwork: unknown recipe", recipe.name)
         return false
     end
 
     if not HasChessModule(builder) then
+        DebugPrint("CanBuildClockwork: FAIL - no chess module")
         return false
     end
 
-    if not IsOnAncientGround(builder, pt) then
+    local on_ancient, tile_id = IsOnAncientGround(builder, pt)
+    if not on_ancient then
+        DebugPrint("CanBuildClockwork: FAIL - not on ancient ground, tile=", tile_id)
+        if builder.components.talker ~= nil then
+            builder.components.talker:Say("当前地皮: " .. GetTileName(tile_id) .. "。不符合机械军团美学标准，拒绝部署。")
+        end
         return false
     end
 
     if not CanAddClockworkType(builder, data.chesstype) then
+        DebugPrint("CanBuildClockwork: FAIL - cannot add clockwork type", data.chesstype)
         return false
     end
 
+    DebugPrint("CanBuildClockwork: OK for", recipe.name)
     return true
 end
 
