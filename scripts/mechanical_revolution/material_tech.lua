@@ -10,6 +10,20 @@ local function GetRecipesByTech(tech_key, min_level)
     return recipes
 end
 
+-- Get recipes with exact ANCIENT tech level (2 or 4), excluding TECH.LOST (10)
+local function GetAncientRecipes()
+    local recipes = {}
+    for recname, recipe in pairs(AllRecipes) do
+        if recipe.level ~= nil then
+            local ancient = recipe.level.ANCIENT or 0
+            if ancient == 2 or ancient == 4 then
+                table.insert(recipes, recname)
+            end
+        end
+    end
+    return recipes
+end
+
 local function CombineRecipes(first, second)
     local recipes = {}
     for _, recname in ipairs(first or {}) do
@@ -35,7 +49,7 @@ local LIVINGLOG_RECIPES =
 {
     { amount = 5, recipes = GetRecipesByTech("MAGIC", 3) },
     { amount = 10, recipes = CombineRecipes(GetRecipesByTech("MAGIC", 4), GetRecipesByTech("CELESTIAL", 1)) },
-    { amount = 15, recipes = GetRecipesByTech("ANCIENT", 1) },
+    { amount = 15, recipes = GetAncientRecipes() },
     { amount = 20, recipes = GetRecipesByTech("SHADOWFORGING", 1), requires_shadow = 5 },
     { amount = 20, recipes = GetRecipesByTech("LUNARFORGING", 1), requires_lunar = 5 },
 }

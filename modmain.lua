@@ -19,7 +19,7 @@ if GetModConfigData("material_enhancement") then
     modimport("scripts/mechanical_revolution/material_combat.lua")
     modimport("scripts/mechanical_revolution/material_tech.lua")
     modimport("scripts/mechanical_revolution/material_cooking.lua")
-    -- modimport("scripts/widgets/tech_tabs.lua")  -- TEMP: disabled for testing
+    modimport("scripts/widgets/tech_tabs.lua")
     if GetModConfigData("convenience_recipes") then
         modimport("scripts/mechanical_revolution/convenience_recipes.lua")
     end
