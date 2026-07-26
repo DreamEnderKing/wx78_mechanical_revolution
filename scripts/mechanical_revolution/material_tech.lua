@@ -3,8 +3,12 @@ local ENABLE_PASSIVES = GetModConfigData("material_passives") ~= false
 local function GetRecipesByTech(tech_key, min_level)
     local recipes = {}
     for recname, recipe in pairs(AllRecipes) do
-        if recipe.level ~= nil and (recipe.level[tech_key] or 0) >= min_level then
-            table.insert(recipes, recname)
+        if recipe.level ~= nil then
+            local level = recipe.level[tech_key] or 0
+            -- Exclude sentinel value 10 (TECH.LOST, event techs)
+            if level >= min_level and level < 10 then
+                table.insert(recipes, recname)
+            end
         end
     end
     return recipes
