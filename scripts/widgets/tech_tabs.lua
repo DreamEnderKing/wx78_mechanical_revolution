@@ -80,8 +80,6 @@ AddClassPostConstruct("widgets/redux/craftingmenu_widget", function(self)
         return
     end
 
-    print("[WX78_TAB_DEBUG] Patching CraftingMenuWidget for WX78")
-
     -- Hook UpdateFilterButtons to dynamically fill recipes and control visibility
     local old_UpdateFilterButtons = self.UpdateFilterButtons
     function self:UpdateFilterButtons(...)
@@ -130,8 +128,6 @@ AddClassPostConstruct("widgets/redux/craftingmenu_widget", function(self)
             local filter_def = CRAFTING_FILTERS[current_filter]
             local builder = self.owner ~= nil and self.owner.replica.builder or nil
 
-            print("[WX78_TAB_DEBUG] ApplyFilters: filter=" .. current_filter .. " station_tag=" .. tostring(filter_def.station_tag))
-
             for i, recipe_name in metaipairs(self.sort_class) do
                 local data = self.crafting_hud.valid_recipes[recipe_name]
                 if data and
@@ -140,7 +136,6 @@ AddClassPostConstruct("widgets/redux/craftingmenu_widget", function(self)
                     RecipeMatchesFilter(data.recipe, filter_def) and
                     builder ~= nil and builder:KnowsRecipe(recipe_name)
                 then
-                    print("[WX78_TAB_DEBUG]   + " .. recipe_name .. " station_tag=" .. tostring(data.recipe.station_tag) .. " ANCIENT=" .. tostring(data.recipe.level ~= nil and data.recipe.level.ANCIENT))
                     table.insert(self.filtered_recipes, data)
                 end
             end

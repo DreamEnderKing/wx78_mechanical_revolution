@@ -1,7 +1,14 @@
 [h1]WX78: Mechanical Revolution[/h1]
-Version 1.2.1
+Version 1.3.0
 
 A QoL enhancement mod for WX-78, reducing maintenance, strengthening long-term growth, while keeping the original circuit slot system.
+
+[h2]What's New in 1.3.0[/h2]
+[list]
+[*] Material-unlocked crafting station recipes now appear as dedicated filter buttons in the crafting menu (Ancient, Shadow Forge, Lunar Forge)
+[*] Fixed material tech unlocking to properly respect character-specific recipe restrictions
+[*] Fixed TECH.LOST recipes being incorrectly included in material-based unlocks
+[/list]
 
 [h2]Credits[/h2]
 Thanks to the following mods for inspiration:
