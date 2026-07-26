@@ -87,6 +87,14 @@ local function IsMaterialRecipeUnlocked(inst, recname)
     if not ENABLE_PASSIVES or inst == nil or inst.prefab ~= "wx78" or not MATERIAL_RECIPE_SET[recname] then
         return false
     end
+    -- Use the original CanLearn (stored before our patch) to avoid recursion
+    local old_can = inst._wx78_old_can_learn
+    if old_can == nil then
+        return false
+    end
+    if not old_can(inst.components.builder, recname) then
+        return false
+    end
     return IsUnlockedByRows(inst, GOLD_RECIPES, "goldnugget", recname)
         or IsUnlockedByRows(inst, LIVINGLOG_RECIPES, "livinglog", recname)
 end
@@ -110,6 +118,9 @@ local function UpdateTags(inst)
         inst:RemoveTag("bookbuilder")
         inst:RemoveTag("reader")
     end
+
+    -- Always add the material tech tag for WX-78 so custom tabs appear
+    inst:AddTag("wx78_material_tech")
 end
 
 local function UnlockRows(inst, rows, material_prefab)
@@ -123,7 +134,7 @@ local function UnlockRows(inst, rows, material_prefab)
     for _, row in ipairs(rows) do
         if amount >= row.amount and RowRequirementsMet(row, stats) then
             for _, recname in ipairs(row.recipes or {}) do
-                if AllRecipes[recname] ~= nil then
+                if AllRecipes[recname] ~= nil and inst.components.builder:CanLearn(recname) then
                     inst.components.builder:AddRecipe(recname)
                 end
             end
@@ -139,6 +150,16 @@ local function UpdateMaterialTech(inst)
     UpdateTags(inst)
     UnlockRows(inst, GOLD_RECIPES, "goldnugget")
     UnlockRows(inst, LIVINGLOG_RECIPES, "livinglog")
+
+    -- Clean up recipes that were unlocked by old versions or OnLoad
+    -- but should not be learnable by WX-78
+    if inst.components.builder ~= nil then
+        for recname, _ in pairs(MATERIAL_RECIPE_SET) do
+            if inst.components.builder.recipes[recname] and not inst.components.builder:CanLearn(recname) then
+                inst.components.builder:RemoveRecipe(recname)
+            end
+        end
+    end
 end
 
 AddComponentPostInit("builder", function(self)
@@ -151,6 +172,8 @@ AddComponentPostInit("builder", function(self)
         return recname ~= nil and IsMaterialRecipeUnlocked(self.inst, recname)
     end
 
+    -- Store original CanLearn to avoid recursion in IsMaterialRecipeUnlocked
+    self.inst._wx78_old_can_learn = self.CanLearn
     local old_can_learn = self.CanLearn
     function self:CanLearn(recname, ...)
         return old_can_learn(self, recname, ...) or IsMaterialRecipeUnlocked(self.inst, recname)
@@ -174,4 +197,8 @@ AddPrefabPostInit("wx78", function(inst)
         inst:ListenForEvent("wx78_revolution_materials_changed", UpdateMaterialTech)
         inst:DoTaskInTime(0, UpdateMaterialTech)
     end
+    -- Also trigger crafting UI refresh when materials change
+    inst:ListenForEvent("wx78_revolution_materials_changed", function()
+        inst:PushEvent("refreshcrafting")
+    end)
 end)
