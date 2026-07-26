@@ -3,7 +3,7 @@ local Lists = require("mechanical_revolution/prefab/equipment_repair_lists")
 local REPAIR_TICK = 1
 local DEFAULT_PERIOD = 30
 local FAST_CHARGE_PERIOD = 10
-local REPAIR_PERCENT = 0.10
+local REPAIR_PERCENT = 0.05
 local SOURCE = "wx78_mechanical_revolution_equipment_repair"
 
 local function MakeSet(list)
@@ -33,7 +33,7 @@ local function AddRepairCredit(inst, key, ratio, dt)
     end
 
     inst._wx78_revolution_repair_credit = inst._wx78_revolution_repair_credit or {}
-    local period = IsFastChargeSkillActive(inst) and FAST_CHARGE_PERIOD or DEFAULT_PERIOD
+    local period = (key == "electric" and IsFastChargeSkillActive(inst)) and FAST_CHARGE_PERIOD or DEFAULT_PERIOD
     local credit = (inst._wx78_revolution_repair_credit[key] or 0) + dt / period * ratio
 
     if credit >= 1 then
@@ -120,9 +120,12 @@ local function OnRepairTick(inst)
     RepairMatchingEquipment(inst, { "ancient" }, ancient_pulses)
 
     if stats.shadow_lunar_repair_unlocked then
-        local alignment_ratio = math.max(stats.shadow_level or 0, stats.lunar_level or 0) / 5
-        local shadow_lunar_pulses = AddRepairCredit(inst, "shadow_lunar", alignment_ratio, REPAIR_TICK)
-        RepairMatchingEquipment(inst, { "shadow", "lunar" }, shadow_lunar_pulses)
+        local shadow_ratio = (stats.shadow_level or 0) / 5
+        local lunar_ratio = (stats.lunar_level or 0) / 5
+        local shadow_pulses = AddRepairCredit(inst, "shadow", shadow_ratio, REPAIR_TICK)
+        local lunar_pulses = AddRepairCredit(inst, "lunar", lunar_ratio, REPAIR_TICK)
+        RepairMatchingEquipment(inst, { "shadow" }, shadow_pulses)
+        RepairMatchingEquipment(inst, { "lunar" }, lunar_pulses)
     end
 end
 
