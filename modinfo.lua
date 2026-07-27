@@ -1,6 +1,6 @@
 name = "WX78: Mechanical Revolution"
 author = "Dream & Codex"
-version = "1.3.0"
+version = "1.3.1"
 description = "WX78: Mechanical Revolution. Keeps vanilla skill-tree slot logic and improves WX-78 systems one piece at a time."
 
 icon = "modicon.tex"

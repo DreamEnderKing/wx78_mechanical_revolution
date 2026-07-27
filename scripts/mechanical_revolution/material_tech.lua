@@ -5,7 +5,6 @@ local function GetRecipesByTech(tech_key, min_level)
     for recname, recipe in pairs(AllRecipes) do
         if recipe.level ~= nil then
             local level = recipe.level[tech_key] or 0
-            -- Exclude sentinel value 10 (TECH.LOST, event techs)
             if level >= min_level and level < 10 then
                 table.insert(recipes, recname)
             end
@@ -14,7 +13,6 @@ local function GetRecipesByTech(tech_key, min_level)
     return recipes
 end
 
--- Get recipes with exact ANCIENT tech level (2 or 4), excluding TECH.LOST (10)
 local function GetAncientRecipes()
     local recipes = {}
     for recname, recipe in pairs(AllRecipes) do
@@ -43,10 +41,10 @@ local GOLD_RECIPES =
 {
     { amount = 2, recipes = GetRecipesByTech("SCIENCE", 1) },
     { amount = 5, recipes = GetRecipesByTech("SCIENCE", 2) },
-    { amount = 10, recipes = { "transmute_log", "transmute_twigs", "transmute_flint", "transmute_rocks", "transmute_meat", "transmute_smallmeat" } },
+    { amount = 10, recipes = { "transmute_log", "transmute_twigs", "transmute_flint", "transmute_rocks", "transmute_meat", "transmute_smallmeat" }, explicit = true },
     { amount = 12, recipes = CombineRecipes({ "bookstation" }, GetRecipesByTech("BOOKCRAFT", 1)), tags = { "bookbuilder", "reader" } },
-    { amount = 15, recipes = { "transmute_bluegem", "transmute_redgem", "transmute_purplegem", "transmute_goldnugget", "transmute_nitre", "transmute_marble", "transmute_cutstone", "transmute_moonrocknugget" } },
-    { amount = 20, recipes = { "transmute_orangegem", "transmute_yellowgem", "transmute_greengem", "transmute_opalpreciousgem", "transmute_horrorfuel", "transmute_dreadstone", "transmute_nightmarefuel", "transmute_purebrilliance", "transmute_moonglass_charged" } },
+    { amount = 15, recipes = { "transmute_bluegem", "transmute_redgem", "transmute_purplegem", "transmute_goldnugget", "transmute_nitre", "transmute_marble", "transmute_cutstone", "transmute_moonrocknugget" }, explicit = true },
+    { amount = 20, recipes = { "transmute_orangegem", "transmute_yellowgem", "transmute_greengem", "transmute_opalpreciousgem", "transmute_horrorfuel", "transmute_dreadstone", "transmute_nightmarefuel", "transmute_purebrilliance", "transmute_moonglass_charged" }, explicit = true },
 }
 
 local LIVINGLOG_RECIPES =
@@ -59,10 +57,14 @@ local LIVINGLOG_RECIPES =
 }
 
 local MATERIAL_RECIPE_SET = {}
+local EXPLICIT_RECIPE_SET = {}
 for _, rows in ipairs({ GOLD_RECIPES, LIVINGLOG_RECIPES }) do
     for _, row in ipairs(rows) do
         for _, recname in ipairs(row.recipes or {}) do
             MATERIAL_RECIPE_SET[recname] = true
+            if row.explicit then
+                EXPLICIT_RECIPE_SET[recname] = true
+            end
         end
     end
 end
@@ -93,7 +95,7 @@ local function IsUnlockedByRows(inst, rows, material_prefab, recname)
         if amount >= row.amount and RowRequirementsMet(row, stats) then
             for _, recipe in ipairs(row.recipes or {}) do
                 if recipe == recname then
-                    return true
+                    return row
                 end
             end
         end
@@ -105,16 +107,20 @@ local function IsMaterialRecipeUnlocked(inst, recname)
     if not ENABLE_PASSIVES or inst == nil or inst.prefab ~= "wx78" or not MATERIAL_RECIPE_SET[recname] then
         return false
     end
-    -- Use the original CanLearn (stored before our patch) to avoid recursion
+
+    local gold_row = IsUnlockedByRows(inst, GOLD_RECIPES, "goldnugget", recname)
+    local living_row = IsUnlockedByRows(inst, LIVINGLOG_RECIPES, "livinglog", recname)
+    local matched_row = gold_row or living_row
+    if not matched_row then
+        return false
+    end
+
+    if matched_row.explicit then
+        return true
+    end
+
     local old_can = inst._wx78_old_can_learn
-    if old_can == nil then
-        return false
-    end
-    if not old_can(inst.components.builder, recname) then
-        return false
-    end
-    return IsUnlockedByRows(inst, GOLD_RECIPES, "goldnugget", recname)
-        or IsUnlockedByRows(inst, LIVINGLOG_RECIPES, "livinglog", recname)
+    return old_can ~= nil and old_can(inst.components.builder, recname)
 end
 
 local function IsKnownMaterialRecipe(self, recipe)
@@ -137,7 +143,6 @@ local function UpdateTags(inst)
         inst:RemoveTag("reader")
     end
 
-    -- Always add the material tech tag for WX-78 so custom tabs appear
     inst:AddTag("wx78_material_tech")
 end
 
@@ -152,8 +157,10 @@ local function UnlockRows(inst, rows, material_prefab)
     for _, row in ipairs(rows) do
         if amount >= row.amount and RowRequirementsMet(row, stats) then
             for _, recname in ipairs(row.recipes or {}) do
-                if AllRecipes[recname] ~= nil and inst.components.builder:CanLearn(recname) then
-                    inst.components.builder:AddRecipe(recname)
+                if AllRecipes[recname] ~= nil then
+                    if row.explicit or inst.components.builder:CanLearn(recname) then
+                        inst.components.builder:AddRecipe(recname)
+                    end
                 end
             end
         end
@@ -169,11 +176,11 @@ local function UpdateMaterialTech(inst)
     UnlockRows(inst, GOLD_RECIPES, "goldnugget")
     UnlockRows(inst, LIVINGLOG_RECIPES, "livinglog")
 
-    -- Clean up recipes that were unlocked by old versions or OnLoad
-    -- but should not be learnable by WX-78
     if inst.components.builder ~= nil then
         for recname, _ in pairs(MATERIAL_RECIPE_SET) do
-            if inst.components.builder.recipes[recname] and not inst.components.builder:CanLearn(recname) then
+            if not EXPLICIT_RECIPE_SET[recname]
+                and inst.components.builder.recipes[recname]
+                and not inst.components.builder:CanLearn(recname) then
                 inst.components.builder:RemoveRecipe(recname)
             end
         end
@@ -190,7 +197,6 @@ AddComponentPostInit("builder", function(self)
         return recname ~= nil and IsMaterialRecipeUnlocked(self.inst, recname)
     end
 
-    -- Store original CanLearn to avoid recursion in IsMaterialRecipeUnlocked
     self.inst._wx78_old_can_learn = self.CanLearn
     local old_can_learn = self.CanLearn
     function self:CanLearn(recname, ...)
