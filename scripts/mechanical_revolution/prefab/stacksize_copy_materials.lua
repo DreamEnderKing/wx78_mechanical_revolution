@@ -1,31 +1,32 @@
 local DEFAULT_COPY_MATERIAL_DAYS =
 {
-    rope = 2,
-    boards = 2,
-    cutstone = 2,
-    moonrocknugget = 3,
-    thulecite = 4,
-    marble = 3,
-    horrorfuel = 3,
-    moonglass_charged = 3,
-    purebrilliance = 5,
-    dreadstone = 5,
-    beeswax = 3,
-    charcoal = 2,
+    -- Simple materials: 1 day
+    cutgrass = 1,
     twigs = 1,
-    trinket_6 = 2,
-    goldnugget = 2,
-    livinglog = 4,
+    rocks = 1,
+    flint = 1,
+    charcoal = 1,
+    -- Advanced resources: 3 days
+    goldnugget = 3,
+    livinglog = 3,
+    marble = 3,
+    moonrocknugget = 3,
+    moonglass = 3,
+    horrorfuel = 3,
+    -- Rare resources: 5 days
+    thulecite = 5,
+    purehorror = 5,
+    lunarplant_husk = 5,
+    voidcloth = 5,
     redgem = 5,
     bluegem = 5,
     yellowgem = 5,
-    orangegem = 6,
-    purplegem = 6,
-    greengem = 8,
-    opalpreciousgem = 10,
-    transistor = 3,
-    lunarplant_husk = 4,
-    voidcloth = 4,
+    orangegem = 5,
+    purplegem = 5,
+    greengem = 5,
+    -- Top-tier resources: 10 days
+    dreadstone = 10,
+    purebrilliance = 10,
 }
 
 local function CopyTable(source)
@@ -54,17 +55,11 @@ local function ParseConfigString(config)
 end
 
 local function GetCopyMaterialDays()
-    local config = GetModConfigData("stacksize_copy_material_config")
-    if config == false then
-        return {}
-    end
-
-    return ParseConfigString(config) or CopyTable(DEFAULT_COPY_MATERIAL_DAYS)
+    return CopyTable(DEFAULT_COPY_MATERIAL_DAYS)
 end
 
 return
 {
     DEFAULT_COPY_MATERIAL_DAYS = DEFAULT_COPY_MATERIAL_DAYS,
     GetCopyMaterialDays = GetCopyMaterialDays,
-    ParseConfigString = ParseConfigString,
 }

@@ -13,7 +13,36 @@ local GEAR_DAMAGE_SOURCE = "wx78_mechanical_revolution_gears"
 local ALIGNMENT_SOURCE = "wx78_mechanical_revolution_alignment"
 
 local function GetMaterials(inst)
-    return inst.components ~= nil and inst.components.wx78_revolution_materials or nil
+    if inst.components ~= nil and inst.components.wx78_revolution_materials ~= nil then
+        return inst.components.wx78_revolution_materials
+    end
+
+    -- Client-side fallback: read material counts from netvars directly.
+    if not TheWorld.ismastersim and inst._wx78_revolution_material_nets ~= nil then
+        -- Build a lightweight materials-like table from netvar values.
+        local nets = inst._wx78_revolution_material_nets
+        local MaterialDefs = require("mechanical_revolution/material_defs")
+        local amounts = {}
+        for prefab in pairs(MaterialDefs.MATERIALS) do
+            local netvar = nets[prefab]
+            amounts[prefab] = netvar ~= nil and netvar:value() or 0
+        end
+        return {
+            amounts = amounts,
+            GetAmount = function(self, prefab)
+                return self.amounts[prefab] or 0
+            end,
+            GetMax = function(self, prefab)
+                local def = MaterialDefs.MATERIALS[prefab]
+                return def ~= nil and def.max or 0
+            end,
+            IsFull = function(self, prefab)
+                return self:GetAmount(prefab) >= self:GetMax(prefab)
+            end,
+        }
+    end
+
+    return nil
 end
 
 local function GetStats(inst)
@@ -105,7 +134,8 @@ local function UpdateOrangeGemModifier(inst)
     local materials = GetMaterials(inst)
     local enabled = ENABLE_PASSIVES and materials ~= nil and materials:IsFull("orangegem")
     local iscave = inst:HasTag("cave")
-    local isnight = TheWorld.state.phase == "night"
+    local isnight = TheWorld.state.isnight and not TheWorld.state.isfullmoon
+    print("[Nightvision] Orange Gem Modifier: enabled=" .. tostring(enabled) .. ", iscave=" .. tostring(iscave) .. ", isnight=" .. tostring(TheWorld.state.isnight) .. ", isfullmoon=" .. tostring(TheWorld.state.isfullmoon))
 
     if inst.components.locomotor ~= nil then
         if enabled then
@@ -217,26 +247,19 @@ local function OnMaterialsChanged(inst)
     UpdateAlignmentModifiers(inst)
 end
 
-local function AttachWX78(inst)
-    if inst._wx78_revolution_material_nets == nil then
-        inst._wx78_revolution_material_nets = {}
-        for _, prefab in ipairs(require("mechanical_revolution/material_defs").ORDER) do
-            inst._wx78_revolution_material_nets[prefab] = net_byte(inst.GUID, "wx78_revolution_material_" .. prefab, "wx78_revolution_materials_dirty")
-        end
-    end
-
-    if not TheWorld.ismastersim then
-        return
-    end
-
+local function AttachWX78Server(inst)
     if inst.components.wx78_revolution_materials == nil then
         inst:AddComponent("wx78_revolution_materials")
     end
     inst.components.wx78_revolution_materials:SyncNetVars()
 
     WrapKnockback(inst)
-    inst:WatchWorldState("phase", function(inst)
-        print("[Nightvision] Phase changed to", TheWorld.state.phase)
+    inst:WatchWorldState("isnight", function(inst)
+        print("[Nightvision] isnight changed to", TheWorld.state.isnight)
+        UpdateOrangeGemModifier(inst)
+    end)
+    inst:WatchWorldState("isfullmoon", function(inst)
+        print("[Nightvision] isfullmoon changed to", TheWorld.state.isfullmoon)
         UpdateOrangeGemModifier(inst)
     end)
     inst:ListenForEvent("wx78_revolution_materials_changed", OnMaterialsChanged)
@@ -255,6 +278,39 @@ local function AttachWX78(inst)
             EquipmentRepair.Start(inst)
         end
     end)
+end
+
+local function AttachWX78Client(inst)
+    inst:WatchWorldState("isnight", function(inst)
+        print("[Nightvision] isnight changed to", TheWorld.state.isnight)
+        UpdateOrangeGemModifier(inst)
+    end)
+    inst:WatchWorldState("isfullmoon", function(inst)
+        print("[Nightvision] isfullmoon changed to", TheWorld.state.isfullmoon)
+        UpdateOrangeGemModifier(inst)
+    end)
+    inst:ListenForEvent("wx78_revolution_materials_changed", function(inst)
+        print("[Nightvision] Materials changed on client")
+        UpdateOrangeGemModifier(inst)
+    end)
+    inst:DoTaskInTime(0, function()
+        UpdateOrangeGemModifier(inst)
+    end)
+end
+
+local function AttachWX78(inst)
+    if inst._wx78_revolution_material_nets == nil then
+        inst._wx78_revolution_material_nets = {}
+        for _, prefab in ipairs(require("mechanical_revolution/material_defs").ORDER) do
+            inst._wx78_revolution_material_nets[prefab] = net_byte(inst.GUID, "wx78_revolution_material_" .. prefab, "wx78_revolution_materials_dirty")
+        end
+    end
+
+    if TheWorld.ismastersim then
+        AttachWX78Server(inst)
+    else
+        AttachWX78Client(inst)
+    end
 end
 
 AddPrefabPostInit("wx78", AttachWX78)
