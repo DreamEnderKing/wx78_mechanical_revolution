@@ -133,9 +133,7 @@ end
 local function UpdateOrangeGemModifier(inst)
     local materials = GetMaterials(inst)
     local enabled = ENABLE_PASSIVES and materials ~= nil and materials:IsFull("orangegem")
-    local iscave = inst:HasTag("cave")
     local isnight = TheWorld.state.isnight and not TheWorld.state.isfullmoon
-    print("[Nightvision] Orange Gem Modifier: enabled=" .. tostring(enabled) .. ", iscave=" .. tostring(iscave) .. ", isnight=" .. tostring(TheWorld.state.isnight) .. ", isfullmoon=" .. tostring(TheWorld.state.isfullmoon))
 
     if inst.components.locomotor ~= nil then
         if enabled then
@@ -146,7 +144,7 @@ local function UpdateOrangeGemModifier(inst)
     end
 
     if inst.components.playervision ~= nil then
-        if enabled and (isnight or iscave) then
+        if enabled and isnight then
             inst.components.playervision:PushForcedNightVision(NIGHTVISION_SOURCE, 2, nil, nil, nil, true)
         else
             inst.components.playervision:PopForcedNightVision(NIGHTVISION_SOURCE)
@@ -255,11 +253,9 @@ local function AttachWX78Server(inst)
 
     WrapKnockback(inst)
     inst:WatchWorldState("isnight", function(inst)
-        print("[Nightvision] isnight changed to", TheWorld.state.isnight)
         UpdateOrangeGemModifier(inst)
     end)
     inst:WatchWorldState("isfullmoon", function(inst)
-        print("[Nightvision] isfullmoon changed to", TheWorld.state.isfullmoon)
         UpdateOrangeGemModifier(inst)
     end)
     inst:ListenForEvent("wx78_revolution_materials_changed", OnMaterialsChanged)
@@ -282,15 +278,12 @@ end
 
 local function AttachWX78Client(inst)
     inst:WatchWorldState("isnight", function(inst)
-        print("[Nightvision] isnight changed to", TheWorld.state.isnight)
         UpdateOrangeGemModifier(inst)
     end)
     inst:WatchWorldState("isfullmoon", function(inst)
-        print("[Nightvision] isfullmoon changed to", TheWorld.state.isfullmoon)
         UpdateOrangeGemModifier(inst)
     end)
     inst:ListenForEvent("wx78_revolution_materials_changed", function(inst)
-        print("[Nightvision] Materials changed on client")
         UpdateOrangeGemModifier(inst)
     end)
     inst:DoTaskInTime(0, function()

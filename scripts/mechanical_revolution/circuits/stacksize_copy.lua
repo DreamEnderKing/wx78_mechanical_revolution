@@ -138,7 +138,11 @@ AddPrefabPostInit("wx78", function(inst)
     inst._wx78_revolution_stacksize_copy_progress = {}
     inst._wx78_revolution_stacksize_copy_last_cycles = TheWorld.state.cycles or 0
 
-    inst.OnSave = function(inst, data)
+    local _OnSave = inst.OnSave
+    inst.OnSave = function(inst, data, ...)
+        if _OnSave ~= nil then
+            _OnSave(inst, data, ...)
+        end
         if inst._wx78_revolution_stacksize_copy_progress ~= nil then
             data._wx78_revolution_stacksize_copy_progress = inst._wx78_revolution_stacksize_copy_progress
         end
@@ -147,7 +151,11 @@ AddPrefabPostInit("wx78", function(inst)
         end
     end
 
-    inst.OnLoad = function(inst, data)
+    local _OnLoad = inst.OnLoad
+    inst.OnLoad = function(inst, data, ...)
+        if _OnLoad ~= nil then
+            _OnLoad(inst, data, ...)
+        end
         if data ~= nil then
             if data._wx78_revolution_stacksize_copy_progress ~= nil then
                 inst._wx78_revolution_stacksize_copy_progress = data._wx78_revolution_stacksize_copy_progress
