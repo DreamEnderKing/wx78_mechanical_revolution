@@ -46,7 +46,9 @@ local function OnHitOther(inst, data)
 
     local red_ratio = Ratio(materials, "redgem")
     if red_ratio > 0 and inst.components.health ~= nil and not inst.components.health:IsDead() then
-        inst.components.health:DoDelta(damage * 0.05 * red_ratio, false, "wx78_revolution_redgem")
+        local polarity = inst.components ~= nil and inst.components.wx78_revolution_polarity or nil
+        local lifesteal_mult = polarity ~= nil and polarity:GetLifestealMultiplier() or 1
+        inst.components.health:DoDelta(damage * 0.05 * red_ratio * lifesteal_mult, false, "wx78_revolution_redgem")
     end
 
     local blue_amount = materials:GetAmount("bluegem")

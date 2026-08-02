@@ -28,6 +28,14 @@ if GetModConfigData("material_enhancement") then
     end
 end
 
+if GetModConfigData("clone_enhancement") then
+    modimport("scripts/mechanical_revolution/clone/clone_enhancement.lua")
+end
+
+if GetModConfigData("polarity_enhancement") then
+    modimport("scripts/mechanical_revolution/polarity.lua")
+end
+
 if GetModConfigData("skilltree_enhancement") then
     modimport("scripts/mechanical_revolution/skilltree_enhancement.lua")
 end

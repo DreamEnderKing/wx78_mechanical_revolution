@@ -188,8 +188,33 @@ local function UpdateAlignmentModifiers(inst)
     end
 
     local stats = GetStats(inst)
-    local bonus_tag = stats ~= nil and stats.alignment_bonus_tag or nil
-    local resist_tag = stats ~= nil and stats.alignment_resist_tag or nil
+    local polarity = inst.components ~= nil and inst.components.wx78_revolution_polarity or nil
+
+    local bonus_tag, resist_tag, damage_mult, resist_mult
+    if polarity ~= nil and polarity.GetEffectivePolarity ~= nil then
+        local effective = polarity:GetEffectivePolarity()
+        if effective == "shadow" then
+            local level = stats ~= nil and stats.shadow_level or 0
+            if level > 0 then
+                bonus_tag, resist_tag = "lunar_aligned", "shadow_aligned"
+                damage_mult = 1 + 0.04 * level
+                resist_mult = 1 - 0.04 * level
+            end
+        elseif effective == "lunar" then
+            local level = stats ~= nil and stats.lunar_level or 0
+            if level > 0 then
+                bonus_tag, resist_tag = "shadow_aligned", "lunar_aligned"
+                damage_mult = 1 + 0.04 * level
+                resist_mult = 1 - 0.04 * level
+            end
+        end
+    else
+        -- Fallback without the polarity system: vanilla material delta logic.
+        bonus_tag = stats ~= nil and stats.alignment_bonus_tag or nil
+        resist_tag = stats ~= nil and stats.alignment_resist_tag or nil
+        damage_mult = stats ~= nil and stats.alignment_damage_mult or 1
+        resist_mult = stats ~= nil and stats.alignment_resist_mult or 1
+    end
 
     if bonus_tag ~= nil and inst.components.damagetypebonus == nil then
         inst:AddComponent("damagetypebonus")
@@ -202,7 +227,7 @@ local function UpdateAlignmentModifiers(inst)
         inst.components.damagetypebonus:RemoveBonus("shadow_aligned", inst, ALIGNMENT_SOURCE)
         inst.components.damagetypebonus:RemoveBonus("lunar_aligned", inst, ALIGNMENT_SOURCE)
         if bonus_tag ~= nil then
-            inst.components.damagetypebonus:AddBonus(bonus_tag, inst, stats.alignment_damage_mult, ALIGNMENT_SOURCE)
+            inst.components.damagetypebonus:AddBonus(bonus_tag, inst, damage_mult, ALIGNMENT_SOURCE)
         end
     end
 
@@ -210,7 +235,7 @@ local function UpdateAlignmentModifiers(inst)
         inst.components.damagetyperesist:RemoveResist("shadow_aligned", inst, ALIGNMENT_SOURCE)
         inst.components.damagetyperesist:RemoveResist("lunar_aligned", inst, ALIGNMENT_SOURCE)
         if resist_tag ~= nil then
-            inst.components.damagetyperesist:AddResist(resist_tag, inst, stats.alignment_resist_mult, ALIGNMENT_SOURCE)
+            inst.components.damagetyperesist:AddResist(resist_tag, inst, resist_mult, ALIGNMENT_SOURCE)
         end
     end
 end

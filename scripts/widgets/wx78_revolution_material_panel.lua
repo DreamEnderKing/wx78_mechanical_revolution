@@ -2,6 +2,7 @@ local Widget = require("widgets/widget")
 local Text = require("widgets/text")
 local Image = require("widgets/image")
 local ImageButton = require("widgets/imagebutton")
+local TextButton = require("widgets/textbutton")
 
 local MaterialDefs = require("mechanical_revolution/material_defs")
 
@@ -155,6 +156,18 @@ local MaterialPanel = Class(Widget, function(self)
         self:Hide()
     end)
 
+    self.polarity_button = self:AddChild(TextButton("wx78_revolution_polarity_button"))
+    self.polarity_button:SetFont(CHATFONT)
+    self.polarity_button:SetTextSize(17)
+    self.polarity_button:SetPosition(-375, PANEL_H * 0.5 - 40)
+    self.polarity_button:SetTextColour(0.96, 0.84, 0.46, 1)
+    self.polarity_button:SetTextFocusColour(1, 1, 1, 1)
+    self.polarity_button:SetOnClick(function()
+        if GetModRPC ~= nil then
+            SendModRPCToServer(GetModRPC("wx78_revolution", "toggle_polarity"))
+        end
+    end)
+
     for i = 1, ATTR_ROWS do
         local row = self:AddChild(Text(CHATFONT, ATTR_FONT, ""))
         row:SetPosition(-375, PANEL_H * 0.5 - 100 - (i - 1) * 19)
@@ -199,6 +212,40 @@ function MaterialPanel:SetOwner(owner)
     self.owner = owner
 end
 
+function MaterialPanel:RefreshPolarityButton()
+    local btn = self.polarity_button
+    if btn == nil then
+        return
+    end
+
+    local owner = self.owner
+    local net = owner ~= nil and owner._wx78_revolution_polarity_net or nil
+    if net == nil then
+        btn:Hide()
+        return
+    end
+    btn:Show()
+
+    local stored = net:value() or 0
+    local stats = MaterialDefs.GetStats(MakeMaterialReader(owner))
+    local shadow = stats.shadow_level or 0
+    local lunar = stats.lunar_level or 0
+
+    local label
+    if stored == 1 then
+        label = "倾向: 暗影（点击切换）"
+    elseif stored == 2 then
+        label = "倾向: 月亮（点击切换）"
+    elseif shadow > lunar then
+        label = "倾向: 自动(暗影)（点击切换）"
+    elseif lunar > shadow then
+        label = "倾向: 自动(月亮)（点击切换）"
+    else
+        label = "倾向: 自动（点击切换）"
+    end
+    btn:SetText(label)
+end
+
 function MaterialPanel:Refresh()
     local lines = BuildAttributeLines(self.owner)
     for i, row in ipairs(self.attr_rows) do
@@ -228,6 +275,8 @@ function MaterialPanel:Refresh()
             end
         end
     end
+
+    self:RefreshPolarityButton()
 end
 
 function MaterialPanel:OnUpdate(dt)

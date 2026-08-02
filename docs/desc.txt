@@ -19,6 +19,10 @@ Thanks to the following mods for inspiration:
 [*] Material Passives: Enable passive bonuses from materials
 [*] Equipment Repair: Auto-repair equipped items
 [*] Material Panel: Material progress & stats panel
+[*] Clone Enhancement: Mirror material passives & equipment repair onto the possessed body
+[*] Clone Material Passives: Combat-relevant material passives on the possessed body
+[*] Clone Equipment Repair: Equipment repair on the possessed body
+[*] Alignment Polarity: Shadow/Lunar polarity system with a material panel toggle
 [*] Convenience Recipes: WX-exclusive convenience recipes
 [*] Skill Tree Enhancement: Skill cap raised to 25, both shadow and lunar skills can be unlocked
 [*] Circuit Enhancement: Circuit buffs
@@ -78,11 +82,21 @@ Shadow/Lunar Affinity are internal values and do not align WX-78 with either in-
 Dual-cultivation allows unlocking both forging lines simultaneously.
 
 [h2]Shadow & Lunar Affinity[/h2]
-Each caps at 5. Difference provides faction counter bonuses:
+Each caps at 5. The Alignment Polarity toggle in the material panel sets your tendency (auto by material levels, or force Shadow / Lunar):
 [list]
-[*] Higher Shadow → 1.2x damage vs lunar-aligned, 0.8x damage taken from shadow-aligned
-[*] Higher Lunar → 1.2x damage vs shadow-aligned, 0.8x damage taken from lunar-aligned
-[*] Equal values → no counter multiplier
+[*] Shadow tendency: +4% damage vs lunar-aligned per level, -4% damage taken from shadow-aligned per level, body crit chance (16% per level, max 80%, 2x damage), red gem lifesteal up to x2, crit work chance (4% per level, max 20%), shadow creatures ignore you at Shadow >= 3
+[*] Lunar tendency: possessed body base damage multiplier +0.1 per level (0.5 -> 1.0), +4% damage vs shadow-aligned per level, -4% damage taken from lunar-aligned per level
+[*] Off-side level at 5 grants +20% physical damage reduction, +10 planar defense and +20 planar damage
+[/list]
+
+[h2]Possessed Body (Clone)[/h2]
+The backup body's possessed form mirrors combat-relevant material passives:
+[list]
+[*] Gear damage multiplier (up to 3.0x with full gears)
+[*] Physical defense and flat damage reduction
+[*] Equipment repair for gear worn by the clone
+[*] Planar damage is not mirrored: planar damage is soul affinity and the clone has no soul
+[*] Lunar tendency raises the clone's base damage multiplier from 0.5 toward 1.0 (+0.1 per Lunar level), so at full Lunar level the clone matches the leader at 3.0x
 [/list]
 
 [h2]Equipment Repair[/h2]

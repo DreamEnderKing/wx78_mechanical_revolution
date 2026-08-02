@@ -22,6 +22,8 @@
 - `material_embedding`: controls the Apply Module material embedding action.
 - `material_passives`: controls passive stat effects from embedded materials.
 - `equipment_repair`: controls equipped item repair ticks.
+- `clone_enhancement`: mirrors combat-relevant material passives (gear multiplier, defense; planar damage intentionally excluded) and equipment repair onto the possessed body (`wx78_possessedbody`).
+- `polarity_enhancement`: shadow/lunar polarity system with a material-panel toggle. Shadow tendency: alignment bonus, body crit, lifesteal, crit work, shadow affinity (`shadowdominance` tags at shadow >= 3). Lunar tendency: clone base multiplier (0.5 -> 1.0). Off-side full level grants +20% physical reduction, +10 planar defense, and +20 planar damage.
 - `convenience_recipes`: controls WX-78-only Bio Data/Papyrus exchange, Transistor to Scrap conversion, and stat-to-Gear synthesis recipes.
 - `skilltree_enhancement`: raises WX-78's skill point cap to 25 and removes Shadow/Lunar allegiance mutual exclusion.
 - `circuit_enhancement`: master switch for circuit changes.

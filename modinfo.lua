@@ -89,6 +89,46 @@ configuration_options = {
         default = true,
     },
     {
+        name = "clone_enhancement",
+        label = "Clone Enhancement",
+        hover = "Master switch for possessed body (clone) enhancements: mirrored material combat passives and equipment repair.",
+        options = {
+            { description = "On", data = true },
+            { description = "Off", data = false },
+        },
+        default = true,
+    },
+    {
+        name = "clone_material_passives",
+        label = "Clone Material Passives",
+        hover = "Mirror combat-relevant material passives (gear damage, planar damage, defense, circuit count) onto the possessed body.",
+        options = {
+            { description = "On", data = true },
+            { description = "Off", data = false },
+        },
+        default = true,
+    },
+    {
+        name = "clone_equipment_repair",
+        label = "Clone Equipment Repair",
+        hover = "Let the possessed body repair its equipped gear using the mirrored material stats. Requires Equipment Repair.",
+        options = {
+            { description = "On", data = true },
+            { description = "Off", data = false },
+        },
+        default = true,
+    },
+    {
+        name = "polarity_enhancement",
+        label = "Alignment Polarity",
+        hover = "Enable the shadow/lunar polarity system: a material panel toggle that routes alignment bonuses, crit, lifesteal, crit work, shadow affinity, clone damage and defensive passives by tendency.",
+        options = {
+            { description = "On", data = true },
+            { description = "Off", data = false },
+        },
+        default = true,
+    },
+    {
         name = "convenience_recipes",
         label = "Convenience Recipes",
         hover = "Enable WX-78-only utility recipes: Bio Data/Papyrus exchange, Transistor to Scrap conversion, and stat-to-Gear synthesis.",
