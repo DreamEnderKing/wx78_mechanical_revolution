@@ -68,6 +68,53 @@ local function SignedNumber(value, decimals)
     return (value >= 0 and "+" or "") .. tostring(value)
 end
 
+local TENDENCY_PHYSICAL_DEFENSE = 0.20
+local TENDENCY_PLANAR_DEFENSE = 10
+local TENDENCY_PLANAR_DAMAGE = 20
+
+-- The polarity tendency's off-side passives (full 5) are applied server-side
+-- in polarity.lua; mirror them here so the panel shows the real values.
+local function GetTendencyPassives(owner, stats)
+    local net = owner ~= nil and owner._wx78_revolution_polarity_net or nil
+    if net == nil then
+        return nil
+    end
+
+    local stored = net:value() or 0
+    local effective
+    if stored == 1 then
+        effective = "shadow"
+    elseif stored == 2 then
+        effective = "lunar"
+    elseif (stats.shadow_level or 0) > (stats.lunar_level or 0) then
+        effective = "shadow"
+    elseif (stats.lunar_level or 0) > (stats.shadow_level or 0) then
+        effective = "lunar"
+    end
+    if effective == nil then
+        return nil
+    end
+
+    local off_level = effective == "shadow" and (stats.lunar_level or 0)
+        or (stats.shadow_level or 0)
+    if off_level < 5 then
+        return nil
+    end
+
+    return
+    {
+        physical = TENDENCY_PHYSICAL_DEFENSE,
+        planar_defense = TENDENCY_PLANAR_DEFENSE,
+        planar_damage = TENDENCY_PLANAR_DAMAGE,
+    }
+end
+
+-- The tendency physical reduction is a separate multiplier server-side, so the
+-- combined reduction is 1 - (1 - absorb) * (1 - extra).
+local function CombinePhysicalReduction(absorb, extra)
+    return 1 - (1 - math.min(absorb or 0, 0.95)) * (1 - (extra or 0))
+end
+
 local function ReadAmount(owner, prefab)
     if owner == nil then
         return 0
@@ -93,15 +140,17 @@ local function BuildAttributeLines(owner)
     local blue = ReadAmount(owner, "bluegem")
     local gold = ReadAmount(owner, "goldnugget")
     local livinglog = ReadAmount(owner, "livinglog")
+    local tendency = GetTendencyPassives(owner, stats)
 
     local lines =
     {
         "防水: " .. Percent(stats.waterproof, 1),
-        "物理防御: " .. Percent(stats.physical_absorb, 1),
+        "物理防御: " .. Percent(CombinePhysicalReduction(stats.physical_absorb, tendency ~= nil and tendency.physical or 0), 1),
         "固定防御: " .. SignedNumber(stats.flat_defense, 1),
         "抗击飞: " .. Percent(stats.knockback_resist, 1),
         "疯狂光环抵抗: " .. Percent(1 - stats.sanity_neg_aura_mult, 1),
-        "位面伤害: " .. SignedNumber(stats.planar_damage, 1),
+        "位面伤害: " .. SignedNumber(stats.planar_damage + (tendency ~= nil and tendency.planar_damage or 0), 1),
+        "位面减伤: " .. SignedNumber(tendency ~= nil and tendency.planar_defense or 0, 1),
         "攻击倍率: x" .. tostring(Round(1 + stats.gear_damage_mult_bonus, 2)),
         "电路计数倍率: x" .. tostring(Round(1 + stats.circuit_count_mult_bonus, 2)),
         "暗影度: " .. tostring(stats.shadow_level or 0) .. "/5",
