@@ -1,5 +1,5 @@
 [h1]WX78: Mechanical Revolution[/h1]
-Version 1.4.0
+Version 1.4.1
 
 A QoL enhancement mod for WX-78, reducing maintenance, strengthening long-term growth, while keeping the original circuit slot system.
 
@@ -50,7 +50,7 @@ Embed materials for long-term scaling (linear up to cap):
 [*] Shadow/Lunar materials → Fixed defense + Shadow/Lunar Affinity
 [*] Dreadstone/Pure Brilliance → Planar damage
 [*] Gears (20 cap) → Damage multiplier up to 3.0x
-[*] Scrap Wire → Enhanced circuit count
+[*] Scrap Wire → Module amplifier: attribute chips, Beanbooster, speed, screech and material copying scale with it; heat/cold/music immunity thresholds trigger early
 [*] Red Gem → Lifesteal on attack
 [*] Blue Gem → Freeze attack
 [*] Yellow Gem → Devour (restore hunger on kill)
@@ -129,7 +129,7 @@ The backup body's possessed form mirrors combat-relevant material passives:
 [*] Spatializer: Copies materials per configuration
 [*] Chessmaster: Enhanced clockwork support, allows crafting clockworks on ancient turf
 [*] Circuitry: Additional damage reduction while blocking (independent of armor)
-[*] Chorus Box: Recipe and pig scan adjustments
+[*] Chorus Box: Ice/fire combo — 20C thermostat (heat/cold source for allies) with locked temperature bounds, plus fire/freeze immunity
 [/list]
 
 [h2]Clockwork Crafting[/h2]

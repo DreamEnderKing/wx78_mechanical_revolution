@@ -28,6 +28,8 @@
 
 local EquipmentRepair = require("mechanical_revolution/equipment_repair")
 local CloneAlignment = require("mechanical_revolution/clone/clone_alignment")
+local ScrapWire = require("mechanical_revolution/scrap_wire")
+ScrapWire.SetEnabled(GetModConfigData("circuit_enhancement") ~= false)
 
 local ENABLE_CLONE_PASSIVES = GetModConfigData("clone_material_passives") ~= false
 local ENABLE_CLONE_REPAIR = GetModConfigData("clone_equipment_repair") ~= false
@@ -110,6 +112,8 @@ local function RefreshClone(inst, leader)
 
     UpdateGearDamageMultiplier(inst, stats)
     CloneAlignment.ApplyToClone(inst, stats, leader)
+    ScrapWire.UpdateScrapAttributeBonus(inst)
+    ScrapWire.UpdateScrapWireThermal(inst)
 end
 
 local function DetachFromLeader(inst)

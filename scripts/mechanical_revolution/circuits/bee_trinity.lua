@@ -1,3 +1,5 @@
+local ScrapWire = require("mechanical_revolution/scrap_wire")
+
 local ALPHA_BUFF_SKILLS =
 {
     wx78_circuitry_alphabuffs_1 = true,
@@ -33,11 +35,11 @@ local function GetActiveBeeModules(wx)
 end
 
 local function GetEffectiveBeeCount(wx, actual_count)
-    if wx.components == nil or wx.components.upgrademoduleowner == nil then
+    if wx == nil or wx.components == nil then
         return actual_count
     end
 
-    return math.max(actual_count, wx.components.upgrademoduleowner:GetModuleTypeCount("bee") or 0)
+    return actual_count * ScrapWire.GetScrapWireTimes(wx)
 end
 
 local function SetHealthMaxBonus(wx, amount, isloading)

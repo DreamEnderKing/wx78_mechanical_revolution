@@ -69,6 +69,11 @@ local function Ratio(amount, prefab)
     return def ~= nil and math.min(amount or 0, def.max) / def.max or 0
 end
 
+-- Scrap wire amplifier: 1 at 0 scrap wires, 2 at full (linear 5% per wire).
+local function GetScrapWireTimes(component)
+    return 1 + Ratio(component:GetAmount("trinket_6"), "trinket_6")
+end
+
 local function GetShadowLevel(component)
     local level = 0
     if component:GetAmount("nightmarefuel") >= MATERIALS.nightmarefuel.max then
@@ -170,4 +175,5 @@ return
     MATERIALS = MATERIALS,
     ORDER = ORDER,
     GetStats = GetStats,
+    GetScrapWireTimes = GetScrapWireTimes,
 }

@@ -152,7 +152,7 @@ local function BuildAttributeLines(owner)
         "位面伤害: " .. SignedNumber(stats.planar_damage + (tendency ~= nil and tendency.planar_damage or 0), 1),
         "位面减伤: " .. SignedNumber(tendency ~= nil and tendency.planar_defense or 0, 1),
         "攻击倍率: x" .. tostring(Round(1 + stats.gear_damage_mult_bonus, 2)),
-        "电路计数倍率: x" .. tostring(Round(1 + stats.circuit_count_mult_bonus, 2)),
+        "废电线强化: x" .. tostring(Round(1 + stats.circuit_count_mult_bonus, 2)),
         "暗影度: " .. tostring(stats.shadow_level or 0) .. "/5",
         "月亮度: " .. tostring(stats.lunar_level or 0) .. "/5",
         "远古装备修复: " .. Percent(stats.ancient_repair_ratio, 0),

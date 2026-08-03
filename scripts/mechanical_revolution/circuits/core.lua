@@ -1,5 +1,7 @@
 local wx78_moduledefs = require("wx78_moduledefs")
 local AddCreatureScanDataDefinition = wx78_moduledefs.AddCreatureScanDataDefinition
+local ScrapWire = require("mechanical_revolution/scrap_wire")
+ScrapWire.SetEnabled(GetModConfigData("circuit_enhancement") ~= false)
 
 local SPEED_SOURCE = "wx_movespeed_chip"
 local HEAVY_SOURCE = "wx78_mechanical_revolution_heavy_lift"
@@ -26,6 +28,17 @@ local SHADOW_TARGET_TAGS =
 
 local function IsWX78(inst)
     return inst ~= nil and inst.prefab == "wx78"
+end
+
+local WX78_SCRAP_PREFABS =
+{
+    wx78 = true,
+    wx78_possessedbody = true,
+    wx78_backupbody = true,
+}
+
+local function IsWX78ScrapEntity(inst)
+    return inst ~= nil and inst.prefab ~= nil and WX78_SCRAP_PREFABS[inst.prefab]
 end
 
 local function GetModuleCount(inst, name)
@@ -70,7 +83,7 @@ local function UpdateMoveSpeed(inst)
     end
 
     local count = math.floor(GetModuleCount(inst, "movespeed") + GetModuleCount(inst, "movespeed2"))
-    local speed_bonus = count >= 2 and 0.50 or count == 1 and 0.25 or 0
+    local speed_bonus = math.min(count * 0.25 * ScrapWire.GetScrapWireTimes(inst), 0.50)
     if speed_bonus > 0 then
         inst.components.playerspeedmult:SetSpeedMult(SPEED_SOURCE, 1 + speed_bonus)
     else
@@ -154,7 +167,10 @@ local function DoScreechDamage(inst)
     local count = math.max(1, GetModuleCount(inst, "screech"))
     local range = count * TUNING.WX78_SCREECH_RANGE
     local x, y, z = inst.Transform:GetWorldPosition()
-    local damage = (10 + GetPlanarDamage(inst) * 0.5) * (1 + GetGearDamageMultBonus(inst))
+    -- Scrap wire and gear multipliers amplify the physical part only; the
+    -- fixed planar damage is never multiplied.
+    local damage = 10 * ScrapWire.GetScrapWireTimes(inst) * (1 + GetGearDamageMultBonus(inst))
+        + GetPlanarDamage(inst) * 0.5
 
     local hit_count = 0
     for _, target in ipairs(TheSim:FindEntities(x, y, z, range, { "_combat", "_health" }, { "INLIMBO", "epic" })) do
@@ -381,13 +397,29 @@ AddPrefabPostInit("wx78", function(inst)
     inst:ListenForEvent("unequip", UpdateMoveSpeed)
     inst:ListenForEvent("wx78_revolution_materials_changed", function(wx)
         UpdateMoveSpeed(wx)
+        ScrapWire.UpdateScrapAttributeBonus(wx)
+        ScrapWire.UpdateScrapWireThermal(wx)
     end)
     inst:ListenForEvent("attacked", function(wx, data)
         AlertClockworks(wx, data ~= nil and data.attacker or nil)
     end)
+    -- Defer one frame so vanilla skill callbacks (heat/cold immunity, bee
+    -- shield, etc.) run first; our scrap-aware state then wins.
+    inst:ListenForEvent("onactivateskill_server", function(wx)
+        wx:DoTaskInTime(0, function()
+            ScrapWire.UpdateScrapWireThermal(wx)
+        end)
+    end)
+    inst:ListenForEvent("ondeactivateskill_server", function(wx)
+        wx:DoTaskInTime(0, function()
+            ScrapWire.UpdateScrapWireThermal(wx)
+        end)
+    end)
     inst:DoTaskInTime(0, function(wx)
         UpdateMoveSpeed(wx)
         UpdateDigestionFoodMod(wx)
+        ScrapWire.UpdateScrapAttributeBonus(wx)
+        ScrapWire.UpdateScrapWireThermal(wx)
         -- Ensure clockworktracker exists when chess module is present
         if HasModule(wx, "chess") and wx.components.clockworktracker == nil then
             wx:AddComponent("clockworktracker")
@@ -425,8 +457,31 @@ AddComponentPostInit("upgrademoduleowner", function(self)
                 self.inst.components.clockworktracker:SetBonus(self.inst, 0, "wx78_revolution_chess")
             end
         end
+        if IsWX78ScrapEntity(self.inst) then
+            ScrapWire.UpdateScrapAttributeBonus(self.inst)
+            ScrapWire.UpdateScrapWireThermal(self.inst)
+        end
         return result
     end
+end)
+
+AddPrefabPostInit("wx78_possessedbody", function(inst)
+    if not TheWorld.ismastersim then
+        return
+    end
+    inst:DoTaskInTime(0, function()
+        ScrapWire.UpdateScrapAttributeBonus(inst)
+        ScrapWire.UpdateScrapWireThermal(inst)
+    end)
+end)
+
+AddPrefabPostInit("wx78_backupbody", function(inst)
+    if not TheWorld.ismastersim then
+        return
+    end
+    inst:DoTaskInTime(0, function()
+        ScrapWire.UpdateScrapWireThermal(inst)
+    end)
 end)
 
 AddComponentPostInit("combat", function(self)

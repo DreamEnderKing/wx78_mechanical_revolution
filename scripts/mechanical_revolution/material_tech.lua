@@ -132,15 +132,38 @@ local function IsKnownMaterialRecipe(self, recipe)
         and self.classified.recipes[recname]:value()
 end
 
+-- Reading books requires the reader component; the reader tag alone only lets
+-- WX-78 craft them. Same behavior as Wickerbottom/Maxwell: reading while
+-- insane summons a shadow creature.
+local SHADOWCREATURE_MUST_TAGS = { "shadowcreature", "_combat", "locomotor" }
+local SHADOWCREATURE_CANT_TAGS = { "INLIMBO", "notaunt" }
+
+local function OnReadFn(inst, book)
+    if inst.components.sanity:IsInsane() then
+        local x, y, z = inst.Transform:GetWorldPosition()
+        local ents = TheSim:FindEntities(x, y, z, 16, SHADOWCREATURE_MUST_TAGS, SHADOWCREATURE_CANT_TAGS)
+        if #ents < TUNING.BOOK_MAX_SHADOWCREATURES then
+            TheWorld.components.shadowcreaturespawner:SpawnShadowCreature(inst)
+        end
+    end
+end
+
 local function UpdateTags(inst)
     local materials = GetMaterials(inst)
     local gold = materials ~= nil and materials:GetAmount("goldnugget") or 0
     if gold >= 12 then
         inst:AddTag("bookbuilder")
         inst:AddTag("reader")
+        if inst.components.reader == nil then
+            inst:AddComponent("reader")
+            inst.components.reader:SetOnReadFn(OnReadFn)
+        end
     else
         inst:RemoveTag("bookbuilder")
         inst:RemoveTag("reader")
+        if inst.components.reader ~= nil then
+            inst:RemoveComponent("reader")
+        end
     end
 
     inst:AddTag("wx78_material_tech")

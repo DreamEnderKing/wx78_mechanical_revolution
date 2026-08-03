@@ -1,4 +1,5 @@
 local CopyMaterials = require("mechanical_revolution/prefab/stacksize_copy_materials")
+local ScrapWire = require("mechanical_revolution/scrap_wire")
 
 local COPY_TICK_SECONDS = 30
 
@@ -81,6 +82,7 @@ local function TickCopy(inst)
         return
     end
 
+    local times = ScrapWire.GetScrapWireTimes(inst)
     local material_days = CopyMaterials.GetCopyMaterialDays()
     if next(material_days) == nil then
         return
@@ -111,7 +113,7 @@ local function TickCopy(inst)
                 local key = tostring(slot) .. ":c" .. tostring(cslot) .. ":" .. citem.prefab
                 active_keys[key] = true
                 progress[key] = (progress[key] or 0) + elapsed
-                local required = material_days[citem.prefab]
+                local required = material_days[citem.prefab] / times
                 if progress[key] >= required then
                     if TryCopyItem(citem) then
                         progress[key] = progress[key] - required

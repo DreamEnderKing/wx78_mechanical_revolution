@@ -344,15 +344,3 @@ AddComponentPostInit("combat", function(self)
         return old_get_attacked(self, attacker, damage, weapon, stimuli, spdamage, ...)
     end
 end)
-
-AddComponentPostInit("upgrademoduleowner", function(self)
-    local old_get_module_type_count = self.GetModuleTypeCount
-    function self:GetModuleTypeCount(moduletype, ...)
-        local count = old_get_module_type_count(self, moduletype, ...)
-        local stats = ENABLE_PASSIVES and GetStats(self.inst) or nil
-        if stats ~= nil and (stats.circuit_count_mult_bonus or 0) > 0 then
-            count = count * (1 + stats.circuit_count_mult_bonus)
-        end
-        return count
-    end
-end)

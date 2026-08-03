@@ -38,5 +38,6 @@
 - Keep equipment repair in `scripts/mechanical_revolution/equipment_repair.lua`.
 - Keep editable repair prefab lists in `scripts/mechanical_revolution/prefab/equipment_repair_lists.lua`.
 - Prefer explicit prefab allowlists for shadow/lunar/electric/ancient repair categories; tags may be used only as a secondary convenience after manual lists are stable.
+- Scrap wire (trinket_6) is a fixed module-effect amplifier (`scrap_wire.lua`, `times = 1 + ratio`), applied per effect (attribute chips, Beanbooster, speed, screech, stacksize copying, heat/cold/music immunity thresholds). Do not reintroduce the old `GetModuleTypeCount` multiplier.
 - Saltrock and butter are intentionally excluded from the first material system; do not re-add without a new explicit design.
 - Keep the future Spatializer material copy defaults in `scripts/mechanical_revolution/prefab/stacksize_copy_materials.lua`; prefer `prefab:days` entries and avoid hard-coding the list in the circuit logic.
