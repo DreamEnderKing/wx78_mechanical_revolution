@@ -1,6 +1,6 @@
 name = "WX78: Mechanical Revolution"
 author = "Dream & Codex"
-version = "1.4.1"
+version = "1.4.2"
 description = "WX78: Mechanical Revolution. Keeps vanilla skill-tree slot logic and improves WX-78 systems one piece at a time."
 
 icon = "modicon.tex"
@@ -82,6 +82,16 @@ configuration_options = {
         name = "material_panel",
         label = "Material Panel",
         hover = "Show a WX-78 HUD button for material progress and current attribute summary.",
+        options = {
+            { description = "On", data = true },
+            { description = "Off", data = false },
+        },
+        default = true,
+    },
+    {
+        name = "material_removal",
+        label = "Material Removal",
+        hover = "Remove embedded materials with the Circuit Extractor by clicking them in the material panel (Shift+Click removes the whole stack).",
         options = {
             { description = "On", data = true },
             { description = "Off", data = false },

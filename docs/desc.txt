@@ -1,5 +1,5 @@
 [h1]WX78: Mechanical Revolution[/h1]
-Version 1.4.1
+Version 1.4.2
 
 A QoL enhancement mod for WX-78, reducing maintenance, strengthening long-term growth, while keeping the original circuit slot system.
 
@@ -60,6 +60,8 @@ Embed materials for long-term scaling (linear up to cap):
 [*] Iridescent Gem → Shadow/Lunar equipment repair
 [/list]
 Shadow/Lunar Affinity are internal values and do not align WX-78 with either in-game faction.
+
+Embedded materials can be removed again: select the Circuit Extractor, then click a material in the material panel to remove one (Shift+Click removes the whole stack); the material returns to your inventory.
 
 [h2]Gold Nugget & Living Log: Tech Unlock[/h2]
 [h3]Gold Nugget (cap 20)[/h3]
@@ -145,4 +147,5 @@ Summoned clockworks are managed by the vanilla clockworktracker follower system.
 [list]
 [*] It is recommended to start a new test world or backup your save before first use.
 [*] Do not enable other WX mechanical ascent mods simultaneously to avoid conflicts.
+[*] If the material system misbehaves after a mod update, press the "/" key to open the command chat and type `wx78revolution reload` to force-refresh it.
 [/list]

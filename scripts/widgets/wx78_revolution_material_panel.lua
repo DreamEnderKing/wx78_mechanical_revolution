@@ -172,6 +172,41 @@ local function BuildAttributeLines(owner)
     return lines
 end
 
+-- The Circuit Extractor is used as the active item, same as the vanilla module
+-- tray check.
+local function IsUsingExtractorClient()
+    if ThePlayer == nil or ThePlayer.replica == nil or ThePlayer.replica.inventory == nil then
+        return false
+    end
+    local item = ThePlayer.replica.inventory:GetActiveItem()
+    return item ~= nil
+        and item.HasActionComponent ~= nil
+        and item:HasActionComponent("upgrademoduleremover")
+end
+
+-- Click = remove 1, Shift+Click = remove the whole stack. Only active while
+-- holding the Circuit Extractor.
+local function ClickMaterial(prefab)
+    if ThePlayer == nil
+        or ThePlayer._wx78_revolution_material_nets == nil
+        or GetModRPC == nil
+        or not IsUsingExtractorClient()
+    then
+        return
+    end
+
+    local amount = 1
+    if TheInput:IsKeyDown(KEY_SHIFT) then
+        local net = ThePlayer._wx78_revolution_material_nets[prefab]
+        amount = net ~= nil and net:value() or 0
+        if amount <= 0 then
+            return
+        end
+    end
+
+    SendModRPCToServer(GetModRPC("wx78_revolution", "remove_material"), prefab, amount)
+end
+
 local MaterialPanel = Class(Widget, function(self)
     Widget._ctor(self, "wx78_revolution_material_panel")
 
@@ -245,6 +280,9 @@ local MaterialPanel = Class(Widget, function(self)
         icon.scale_on_focus = false
         icon.move_on_click = false
         icon:SetTooltip(GetDisplayName(prefab) .. "\n" .. (MATERIAL_TEXT[prefab] or ""))
+        icon:SetOnClick(function()
+            ClickMaterial(prefab)
+        end)
 
         local count = self:AddChild(Text(CHATFONT, COUNT_FONT, "0/0"))
         count:SetPosition(x, y - 31)
@@ -321,6 +359,20 @@ function MaterialPanel:Refresh()
                 data.count:SetColour(1, 0.96, 0.82, 1)
                 data.icon:SetImageNormalColour(1, 1, 1, 1)
                 data.icon:SetImageFocusColour(1, 1, 1, 1)
+            end
+        end
+    end
+
+    -- While holding the Circuit Extractor, material icons show "remove" instead
+    -- of their passive description.
+    local holding_extractor = IsUsingExtractorClient()
+    if holding_extractor ~= self._wx78_holding_extractor then
+        self._wx78_holding_extractor = holding_extractor
+        for prefab, data in pairs(self.material_rows) do
+            if holding_extractor then
+                data.icon:SetTooltip("拆除 " .. GetDisplayName(prefab))
+            else
+                data.icon:SetTooltip(GetDisplayName(prefab) .. "\n" .. (MATERIAL_TEXT[prefab] or ""))
             end
         end
     end

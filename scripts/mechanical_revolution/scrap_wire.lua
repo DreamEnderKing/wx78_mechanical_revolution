@@ -179,10 +179,8 @@ local function UpdateScrapAttributeBonus(wx, isloading)
 
     local times = GetScrapWireTimes(wx)
     local health_extra, sanity_extra, hunger_extra = 0, 0, 0
-    local module_count = 0
     if times > 1 then
         ForEachActivatedModule(wx, function(module)
-            module_count = module_count + 1
             local name = module.prefab
             -- "wx78module_" is 11 characters.
             if name ~= nil and name:sub(1, 11) == "wx78module_" then
@@ -202,11 +200,6 @@ local function UpdateScrapAttributeBonus(wx, isloading)
             end
         end)
     end
-    print("[WX78Revolution] scrap attr: times=" .. tostring(times)
-        .. " modules=" .. tostring(module_count)
-        .. " health_extra=" .. tostring(health_extra)
-        .. " sanity_extra=" .. tostring(sanity_extra)
-        .. " hunger_extra=" .. tostring(hunger_extra))
 
     local old_health = wx._wx78_revolution_scrap_health_extra or 0
     if health_extra ~= old_health then
@@ -302,7 +295,6 @@ local function GetThermostatLean(wx)
 
     local x, y, z = wx.Transform:GetWorldPosition()
     local lean = 0
-    local ally_count = 0
 
     if wx.prefab == "wx78" then
         -- Player: allies in danger first, then maintain ~20C by ambient.
@@ -312,7 +304,6 @@ local function GetThermostatLean(wx)
                 and ally.components ~= nil
                 and ally.components.temperature ~= nil
             then
-                ally_count = ally_count + 1
                 local t = ally.components.temperature:GetCurrent()
                 if t < FREEZE_RISK then
                     lean = 1
@@ -339,11 +330,9 @@ local function GetThermostatLean(wx)
                 lean = -1
             end
         end
-        print("[WX78Revolution] thermostat: player allies=" .. tostring(ally_count) .. " lean=" .. tostring(lean))
     else
         -- Backup body / possessed body: maintain ~20C by ambient temperature.
         local ambient = GetAmbientTemperature(x, z)
-        print("[WX78Revolution] thermostat: prefab=" .. tostring(wx.prefab) .. " ambient=" .. tostring(ambient))
         if ambient < AMBIENT_HEAT_BELOW then
             lean = 1
         elseif ambient > AMBIENT_COLD_EXTREME then
@@ -375,11 +364,6 @@ local function UpdateScrapWireThermal(wx)
     local eff_heat = math.floor(heat_count * times)
     local eff_cold = math.floor(cold_count * times)
     local eff_music = math.floor(music_count * times)
-    print("[WX78Revolution] scrap thermal: heat=" .. tostring(heat_count)
-        .. " cold=" .. tostring(cold_count)
-        .. " music=" .. tostring(music_count)
-        .. " times=" .. tostring(times)
-        .. " eff=" .. tostring(eff_heat) .. "/" .. tostring(eff_cold) .. "/" .. tostring(eff_music))
 
     -- The task lives while a music box is installed; effects only apply while
     -- it is activated (beta chips on backup bodies need 温备).
@@ -387,7 +371,11 @@ local function UpdateScrapWireThermal(wx)
     if music_installed > 0 then
         if wx._wx78_revolution_music_thermostat_task == nil then
             wx._wx78_revolution_music_thermostat_task = wx:DoPeriodicTask(THERMOSTAT_TICK, function()
-                UpdateScrapWireThermal(wx)
+                local ok, err = pcall(UpdateScrapWireThermal, wx)
+                if not ok then
+                    print("[WX78Revolution] thermostat task error: " .. tostring(err))
+                    print(debug.traceback())
+                end
             end)
         end
     elseif wx._wx78_revolution_music_thermostat_task ~= nil then

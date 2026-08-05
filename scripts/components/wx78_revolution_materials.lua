@@ -49,6 +49,24 @@ function WX78RevolutionMaterials:AddMaterial(prefab, amount)
     return accepted
 end
 
+function WX78RevolutionMaterials:RemoveMaterial(prefab, amount)
+    if not self:IsKnownMaterial(prefab) then
+        return 0
+    end
+
+    local old = self:GetAmount(prefab)
+    local new = math.max(old - (amount or 1), 0)
+    self.amounts[prefab] = new
+
+    local removed = old - new
+    if removed > 0 then
+        self.dirty = true
+        self:SyncNetVars()
+        self.inst:PushEvent("wx78_revolution_materials_changed", { prefab = prefab, amount = -removed })
+    end
+    return removed
+end
+
 function WX78RevolutionMaterials:SyncNetVars()
     if self.inst._wx78_revolution_material_nets == nil then
         return

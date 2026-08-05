@@ -28,6 +28,10 @@ if GetModConfigData("material_enhancement") then
     end
 end
 
+if GetModConfigData("material_removal") then
+    modimport("scripts/mechanical_revolution/material_removal.lua")
+end
+
 if GetModConfigData("clone_enhancement") then
     modimport("scripts/mechanical_revolution/clone/clone_enhancement.lua")
 end
@@ -48,3 +52,5 @@ if GetModConfigData("circuit_enhancement") then
     modimport("scripts/mechanical_revolution/circuits/stacksize_copy.lua")
     modimport("scripts/mechanical_revolution/circuits/clockwork_crafting.lua")
 end
+
+modimport("scripts/mechanical_revolution/commands.lua")
